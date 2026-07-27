@@ -21,16 +21,16 @@ FUNDAMENTALS_CACHE = DATA_DIR / "fundamentals.csv"
 class Settings:
     """Parameters for a single research run."""
 
-    data_years: int = 2
-    split_ratio: float = 0.7
-    top_n_stocks: int = 5
-    universe_size: int = 100
-    benchmark_ticker: str = "SPY"
-    starting_amount: float = 10_000.0
-    rebalance_freq: str = "QS"
-    momentum_lookback_days: int = 126
-    risk_free_rate: float = 0.0
-    trading_days_per_year: int = 252
+    data_years: int = 2  # how far back to pull price history, from today
+    split_ratio: float = 0.7  # fraction of the date range used as train vs. test
+    top_n_stocks: int = 5  # portfolio size: how many stocks are held at once
+    universe_size: int = 100  # candidate pool size: top N S&P 500 names by market cap
+    benchmark_ticker: str = "SPY"  # what the strategy's test-period return is compared against
+    starting_amount: float = 10_000.0  # notional portfolio value for the growth chart
+    rebalance_freq: str = "QS"  # pandas offset alias for rebalance cadence ("QS" = quarter start)
+    momentum_lookback_days: int = 126  # trading days back for the momentum factor (~6 months)
+    risk_free_rate: float = 0.0  # annual rate subtracted from returns when computing Sharpe
+    trading_days_per_year: int = 252  # annualization factor for return/volatility metrics
 
     def __post_init__(self) -> None:
         if not 0 < self.split_ratio < 1:
