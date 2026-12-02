@@ -56,17 +56,23 @@ def load_universe(refresh: bool = False) -> pd.DataFrame:
             continue
         market_cap = info.get("marketCap")
         if market_cap:
+            price = info.get("regularMarketPrice") or info.get("previousClose") or 0
             rows.append(
                 {
                     "Ticker": ticker,
                     "MarketCap": market_cap,
                     "CompanyName": info.get("longName", ticker),
+                    "DollarVolume": (info.get("averageVolume") or 0) * price,
                 }
             )
 
+    # Dual share classes (GOOG/GOOGL, FOX/FOXA, NWS/NWSA) share a CompanyName;
+    # keep the most liquid class by sorting on dollar volume before deduping.
     universe = (
         pd.DataFrame(rows)
-        .drop_duplicates(subset="CompanyName")  # dual share classes (GOOG/GOOGL etc.)
+        .sort_values("DollarVolume", ascending=False)
+        .drop_duplicates(subset="CompanyName")
+        .drop(columns="DollarVolume")
         .sort_values("MarketCap", ascending=False)
         .reset_index(drop=True)
     )
