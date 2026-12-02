@@ -15,7 +15,7 @@ from alphalab import (
     Settings,
     Value,
     holdings_frame,
-    load_fundamentals,
+    load_trailing_eps,
     load_prices,
     load_universe,
     metrics_table,
@@ -58,9 +58,9 @@ def cached_prices(tickers: tuple[str, ...], start: date, end: date, refresh: boo
     return load_prices(list(tickers), start, end, refresh=refresh)
 
 
-@st.cache_data(show_spinner="Loading fundamentals…")
-def cached_fundamentals(tickers: tuple[str, ...], refresh: bool) -> pd.Series:
-    return load_fundamentals(list(tickers), refresh=refresh)
+@st.cache_data(show_spinner="Loading trailing EPS…")
+def cached_trailing_eps(tickers: tuple[str, ...], refresh: bool) -> pd.Series:
+    return load_trailing_eps(list(tickers), refresh=refresh)
 
 
 settings = Settings(
@@ -69,23 +69,24 @@ settings = Settings(
     data_years=data_years,
     split_ratio=split_ratio,
     starting_amount=float(starting_amount),
+    refresh=refresh,
 )
 end = date.today()
 start = end - timedelta(days=settings.data_years * 365)
 
-universe = cached_universe(refresh)
+universe = cached_universe(settings.refresh)
 tickers = tuple(universe["Ticker"].head(settings.universe_size))
-prices = cached_prices(tickers, start, end, refresh)
+prices = cached_prices(tickers, start, end, settings.refresh)
 train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
 
-eps = cached_fundamentals(tuple(prices.columns), refresh)
+eps = cached_trailing_eps(tuple(prices.columns), settings.refresh)
 factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 
 result = run_backtest(
     prices, factors, settings.top_n_stocks, test_index, settings.rebalance_freq
 )
 benchmark_prices = cached_prices(
-    (settings.benchmark_ticker,), start, end, refresh
+    (settings.benchmark_ticker,), start, end, settings.refresh
 )[settings.benchmark_ticker]
 benchmark_returns = (
     benchmark_prices.pct_change().reindex(result.daily_returns.index).dropna()

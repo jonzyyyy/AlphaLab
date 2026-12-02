@@ -1,4 +1,4 @@
-"""Data access layer: ticker universe, fundamentals, and price history.
+"""Data access layer: ticker universe, trailing EPS, and price history.
 
 Design goals for running on a laptop:
 - The default path never makes per-ticker network calls. The universe and
@@ -18,7 +18,7 @@ import pandas as pd
 import yfinance as yf
 
 from alphalab.config import (
-    FUNDAMENTALS_CACHE,
+    EPS_CACHE,
     MARKET_CAP_CACHE,
     PRICE_CACHE_DIR,
 )
@@ -81,15 +81,15 @@ def load_universe(refresh: bool = False) -> pd.DataFrame:
     return universe
 
 
-def load_fundamentals(tickers: list[str], refresh: bool = False) -> pd.Series:
+def load_trailing_eps(tickers: list[str], refresh: bool = False) -> pd.Series:
     """Return trailing-twelve-month EPS for each ticker as a Series.
 
     Values come from a committed CSV snapshot; only tickers missing from the
     snapshot are fetched (one `.info` request each) and appended. Tickers
     with no EPS available are NaN.
     """
-    if FUNDAMENTALS_CACHE.exists():
-        cached = pd.read_csv(FUNDAMENTALS_CACHE, index_col="Ticker")["TrailingEPS"]
+    if EPS_CACHE.exists():
+        cached = pd.read_csv(EPS_CACHE, index_col="Ticker")["TrailingEPS"]
     else:
         cached = pd.Series(dtype=float, name="TrailingEPS")
 
@@ -106,8 +106,8 @@ def load_fundamentals(tickers: list[str], refresh: bool = False) -> pd.Series:
                 fetched[ticker] = float("nan")
         fetched_series = pd.Series(fetched, name="TrailingEPS", dtype=float)
         cached = pd.concat([cached.drop(fetched_series.index, errors="ignore"), fetched_series])
-        FUNDAMENTALS_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        cached.rename_axis("Ticker").to_csv(FUNDAMENTALS_CACHE)
+        EPS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        cached.rename_axis("Ticker").to_csv(EPS_CACHE)
 
     return cached.reindex(tickers)
 

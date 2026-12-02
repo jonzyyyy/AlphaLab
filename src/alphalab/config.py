@@ -4,7 +4,7 @@ Everything configurable lives in the `Settings` dataclass so the CLI, the
 research notebook, and the Streamlit app all run the exact same pipeline.
 """
 
-from __future__ import annotations
+from __future__ import annotations 
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,14 +14,14 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
 PRICE_CACHE_DIR = DATA_DIR / "cache"
 MARKET_CAP_CACHE = DATA_DIR / "sp500_market_caps.csv"
-FUNDAMENTALS_CACHE = DATA_DIR / "fundamentals.csv"
+EPS_CACHE = DATA_DIR / "trailing_eps.csv"
 
 
 @dataclass(frozen=True)
 class Settings:
     """Parameters for a single research run."""
 
-    data_years: int = 2  # how far back to pull price history, from today
+    data_years: int = 4  # how far back to pull price history, from today
     split_ratio: float = 0.7  # fraction of the date range used as train vs. test
     top_n_stocks: int = 5  # portfolio size: how many stocks are held at once
     universe_size: int = 100  # candidate pool size: top N S&P 500 names by market cap
@@ -31,6 +31,7 @@ class Settings:
     momentum_lookback_days: int = 126  # trading days back for the momentum factor (~6 months)
     risk_free_rate: float = 0.0  # annual rate subtracted from returns when computing Sharpe
     trading_days_per_year: int = 252  # annualization factor for return/volatility metrics
+    refresh: bool = True  # bypass on-disk caches and re-download universe/EPS/prices
 
     def __post_init__(self) -> None:
         if not 0 < self.split_ratio < 1:

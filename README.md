@@ -56,7 +56,7 @@ archive/           # original Colab notebooks kept for reference
 
 ## Data and caching
 
-- `data/sp500_market_caps.csv` and `data/fundamentals.csv` are committed
+- `data/sp500_market_caps.csv` and `data/trailing_eps.csv` are committed
   snapshots, so a fresh clone never fires per-ticker requests. Rebuilding
   them (`python -m alphalab --refresh`) makes one yfinance `.info` request
   per ticker (~500 for the full universe) and takes several minutes — it is

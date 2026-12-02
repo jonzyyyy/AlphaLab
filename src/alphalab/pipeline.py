@@ -11,7 +11,7 @@ from alphalab.backtest import BacktestResult, run_backtest
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
-    load_fundamentals,
+    load_trailing_eps,
     load_prices,
     load_universe,
     train_test_split_index,
@@ -22,7 +22,7 @@ from alphalab.metrics import metrics_table
 logger = logging.getLogger(__name__)
 
 
-def run_pipeline(settings: Settings = Settings(), refresh: bool = False) -> dict:
+def run_pipeline(settings: Settings = Settings()) -> dict:
     """Run universe -> prices -> factors -> backtest -> benchmark comparison.
 
     Returns a dict with the backtest result, benchmark returns, the metrics
@@ -31,10 +31,10 @@ def run_pipeline(settings: Settings = Settings(), refresh: bool = False) -> dict
     end = date.today()
     start = end - timedelta(days=settings.data_years * 365)
 
-    universe = load_universe(refresh=refresh)
+    universe = load_universe(refresh=settings.refresh)
     tickers = universe["Ticker"].head(settings.universe_size).tolist()
 
-    prices = load_prices(tickers, start, end, refresh=refresh)
+    prices = load_prices(tickers, start, end, refresh=settings.refresh)
     train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
     logger.info(
         "Train %s to %s, test %s to %s",
@@ -42,14 +42,16 @@ def run_pipeline(settings: Settings = Settings(), refresh: bool = False) -> dict
         test_index[0].date(), test_index[-1].date(),
     )
 
-    eps = load_fundamentals(list(prices.columns), refresh=refresh)
+    eps = load_trailing_eps(list(prices.columns), refresh=settings.refresh)
     factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 
     result: BacktestResult = run_backtest(
         prices, factors, settings.top_n_stocks, test_index, settings.rebalance_freq
     )
 
-    benchmark_prices = load_benchmark(settings.benchmark_ticker, start, end, refresh=refresh)
+    benchmark_prices = load_benchmark(
+        settings.benchmark_ticker, start, end, refresh=settings.refresh
+    )
     # Same dates as the strategy so the metrics share a denominator
     benchmark_returns = (
         benchmark_prices.pct_change().reindex(result.daily_returns.index).dropna()
