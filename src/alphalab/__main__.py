@@ -6,6 +6,7 @@ import argparse
 import logging
 
 from alphalab.config import Settings
+from alphalab.metrics import format_metrics_table
 from alphalab.pipeline import holdings_frame, run_pipeline
 
 
@@ -46,7 +47,7 @@ def main() -> None:
     print("\nHoldings per rebalance date:")
     print(holdings_frame(output["result"]).to_string())
     print("\nPerformance over the test period:")
-    print(output["metrics"].round(4).to_string())
+    print(format_metrics_table(output["metrics"]).to_string())
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ from alphalab.data import (
     train_test_split_index,
 )
 from alphalab.factors import Factor, Momentum, Value, compute_factor_table
-from alphalab.metrics import compute_metrics, metrics_table
+from alphalab.metrics import compute_metrics, format_metrics_table, metrics_table
 from alphalab.pipeline import holdings_frame, run_pipeline
 from alphalab.plotting import plot_cumulative_returns
 from alphalab.selection import select_stocks
@@ -25,6 +25,7 @@ __all__ = [
     "Value",
     "compute_factor_table",
     "compute_metrics",
+    "format_metrics_table",
     "holdings_frame",
     "load_benchmark",
     "load_trailing_eps",

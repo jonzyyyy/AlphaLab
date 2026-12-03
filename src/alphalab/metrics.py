@@ -56,3 +56,18 @@ def metrics_table(named_returns: dict[str, pd.Series], **kwargs) -> pd.DataFrame
     return pd.DataFrame(
         {name: compute_metrics(returns, **kwargs) for name, returns in named_returns.items()}
     )
+
+
+PERCENT_METRICS = ("total_return", "annualized_return", "annualized_vol")
+
+
+def format_metrics_table(table: pd.DataFrame) -> pd.DataFrame:
+    """Render a `metrics_table` for display: returns/vol as %, Sharpe to 2dp."""
+    formatters = {
+        **{name: "{:.2%}".format for name in PERCENT_METRICS},
+        "sharpe_ratio": "{:.2f}".format,
+        "n_days": "{:.0f}".format,
+    }
+    return table.apply(
+        lambda row: row.map(formatters.get(row.name, "{:.4f}".format)), axis=1
+    )

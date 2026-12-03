@@ -18,6 +18,7 @@ from alphalab import (
     load_trailing_eps,
     load_prices,
     load_universe,
+    format_metrics_table,
     metrics_table,
     run_backtest,
     train_test_split_index,
@@ -139,7 +140,7 @@ with left:
     st.dataframe(holdings_frame(result), width="stretch")
 with right:
     st.subheader("Metrics")
-    st.dataframe(metrics.round(4), width="stretch")
+    st.dataframe(format_metrics_table(metrics), width="stretch")
 
 st.caption(
     "Known limitations: today's index membership applied historically "
