@@ -114,9 +114,9 @@ def load_eps_history(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
     if missing:
         logger.info("Fetching EPS history from SEC EDGAR for %d tickers", len(missing))
         fetched = edgar.fetch_ttm_history(missing, agent)
-        kept = cached[~cached["Ticker"].isin(missing)]
+        parts = [f for f in (cached[~cached["Ticker"].isin(missing)], fetched) if not f.empty]
         cached = (
-            pd.concat([kept, fetched], ignore_index=True) if not kept.empty else fetched
+            pd.concat(parts, ignore_index=True) if parts else fetched
         ).sort_values(["Ticker", "PeriodEnd"])
         EPS_HISTORY_CACHE.parent.mkdir(parents=True, exist_ok=True)
         cached.to_csv(EPS_HISTORY_CACHE, index=False, date_format="%Y-%m-%d")

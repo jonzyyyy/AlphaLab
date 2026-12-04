@@ -44,6 +44,13 @@ EPS_TAGS = (
 )
 REQUEST_PAUSE_SECONDS = 0.12  # SEC fair-access limit is 10 requests/second
 
+# When a company reorganizes under a new holding company, the SEC ticker map
+# points at the new registrant, but the filing history stays with the old one.
+# Map new CIK -> earlier CIKs whose EPS facts should be merged in.
+PREDECESSOR_CIKS: dict[int, tuple[int, ...]] = {
+    2115436: (34088,),  # ExxonMobil Holdings Corp (2026) <- Exxon Mobil Corp
+}
+
 ANNUAL_DAYS = (340, 380)  # 52/53-week fiscal years land anywhere in here
 DATE_TOLERANCE = pd.Timedelta(days=10)
 
@@ -52,17 +59,27 @@ def user_agent() -> str | None:
     return os.environ.get(USER_AGENT_ENV) or None
 
 
-def _get_json(url: str, agent: str) -> dict | None:
-    """GET a JSON document; None on 404 (concept not reported by this filer)."""
+def _get_json(url: str, agent: str, attempts: int = 4) -> dict | None:
+    """GET a JSON document; None on 404 (concept not reported by this filer).
+
+    Transient failures (rate limiting, 5xx, dropped connections) are retried
+    with backoff, so one blip doesn't leave a ticker cached as "no data".
+    """
     request = urllib.request.Request(url, headers={"User-Agent": agent})
-    time.sleep(REQUEST_PAUSE_SECONDS)
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return None
-        raise
+    for attempt in range(attempts):
+        time.sleep(REQUEST_PAUSE_SECONDS if attempt == 0 else 2**attempt)
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return None
+            if exc.code != 429 and exc.code < 500 or attempt == attempts - 1:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == attempts - 1:
+                raise
+    return None
 
 
 def fetch_cik_map(agent: str) -> dict[str, int]:
@@ -72,7 +89,16 @@ def fetch_cik_map(agent: str) -> dict[str, int]:
 
 
 def fetch_eps_facts(cik: int, agent: str) -> pd.DataFrame:
-    """All EPS facts for one company: start, end, val, filed."""
+    """All EPS facts for one company (and any predecessor registrants)."""
+    frames = [_fetch_registrant_eps(c, agent) for c in (*PREDECESSOR_CIKS.get(cik, ()), cik)]
+    frames = [f for f in frames if not f.empty]
+    if not frames:
+        return pd.DataFrame(columns=["start", "end", "val", "filed"])
+    return pd.concat(frames, ignore_index=True)
+
+
+def _fetch_registrant_eps(cik: int, agent: str) -> pd.DataFrame:
+    """EPS facts filed under one CIK: start, end, val, filed."""
     for tag in EPS_TAGS:
         data = _get_json(CONCEPT_URL.format(cik=cik, tag=tag), agent)
         if data and "USD/shares" in data.get("units", {}):
@@ -95,8 +121,9 @@ def split_adjust(facts: pd.DataFrame, splits: pd.Series) -> pd.DataFrame:
 
 def ttm_history(facts: pd.DataFrame) -> pd.DataFrame:
     """Rebuild TTM EPS as known at each filing: columns PeriodEnd, Filed, TTM_EPS."""
+    empty = pd.DataFrame(columns=["PeriodEnd", "Filed", "TTM_EPS"])
     if facts.empty:
-        return pd.DataFrame(columns=["PeriodEnd", "Filed", "TTM_EPS"])
+        return empty
 
     # First time each (start, end) period was reported = what investors saw then.
     facts = (
@@ -138,6 +165,8 @@ def ttm_history(facts: pd.DataFrame) -> pd.DataFrame:
             }
         )
 
+    if not rows:  # e.g. a new registrant with no full year filed yet
+        return empty
     return (
         pd.DataFrame(rows)
         .sort_values(["PeriodEnd", "Filed"])
@@ -150,7 +179,8 @@ def fetch_ttm_history(tickers: list[str], agent: str) -> pd.DataFrame:
     """TTM EPS history for each ticker: columns Ticker, PeriodEnd, Filed, TTM_EPS.
 
     Tickers with no usable EDGAR data get one all-NaN row so the cache records
-    that they were tried and they are not re-fetched on every run.
+    that they were tried and they are not re-fetched on every run. Tickers
+    whose fetch *errored* get no row at all, so the next run retries them.
     """
     cik_map = fetch_cik_map(agent)
     frames = []
@@ -164,11 +194,14 @@ def fetch_ttm_history(tickers: list[str], agent: str) -> pd.DataFrame:
                 facts = fetch_eps_facts(cik, agent)
                 facts = split_adjust(facts, yf.Ticker(ticker).splits)
                 history = ttm_history(facts)
-            except Exception as exc:  # network/JSON errors: skip the ticker, keep going
-                logger.warning("EDGAR EPS failed for %s: %s", ticker, exc)
+            except Exception as exc:  # network/JSON errors: skip, retry next run
+                logger.warning("EDGAR EPS failed for %s (will retry next run): %s", ticker, exc)
+                continue
             if history.empty:
                 logger.warning("No usable EDGAR EPS for %s", ticker)
         if history.empty:
             history = pd.DataFrame({"PeriodEnd": [pd.NaT], "Filed": [pd.NaT], "TTM_EPS": [float("nan")]})
         frames.append(history.assign(Ticker=ticker))
+    if not frames:
+        return pd.DataFrame(columns=["Ticker", "PeriodEnd", "Filed", "TTM_EPS"])
     return pd.concat(frames, ignore_index=True)[["Ticker", "PeriodEnd", "Filed", "TTM_EPS"]]
