@@ -1,11 +1,11 @@
-"""Data access layer: ticker universe, trailing EPS, and price history.
+"""Data access layer: ticker universe, point-in-time EPS, and price history.
 
 Design goals for running on a laptop:
 - The default path never makes per-ticker network calls. The universe and
-  EPS snapshots are read from committed CSVs, and prices come from a single
+  EPS-history snapshots are read from committed CSVs, and prices come from a single
   batch `yf.download` that is cached to parquet on disk.
-- Expensive refreshes (hundreds of yfinance `.info` requests) only happen
-  when `refresh=True` is passed explicitly.
+- Expensive refreshes (hundreds of yfinance `.info` / SEC EDGAR requests)
+  only happen when `refresh=True` is passed explicitly.
 """
 
 from __future__ import annotations
@@ -17,8 +17,9 @@ from datetime import date
 import pandas as pd
 import yfinance as yf
 
+from alphalab import edgar
 from alphalab.config import (
-    EPS_CACHE,
+    EPS_HISTORY_CACHE,
     MARKET_CAP_CACHE,
     PRICE_CACHE_DIR,
 )
@@ -81,35 +82,46 @@ def load_universe(refresh: bool = False) -> pd.DataFrame:
     return universe
 
 
-def load_trailing_eps(tickers: list[str], refresh: bool = False) -> pd.Series:
-    """Return trailing-twelve-month EPS for each ticker as a Series.
+def load_eps_history(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
+    """Return point-in-time trailing-12-month EPS from SEC filings.
 
-    Values come from a committed CSV snapshot; only tickers missing from the
-    snapshot are fetched (one `.info` request each) and appended. Tickers
-    with no EPS available are NaN.
+    Columns: Ticker, PeriodEnd, Filed, TTM_EPS — one row per filing, so the
+    Value factor can use only the EPS that had been filed before each
+    rebalance date. Read from a committed CSV snapshot; tickers missing from
+    it (or all of them, with refresh=True) are fetched from SEC EDGAR, which
+    needs the SEC_USER_AGENT environment variable (see `alphalab.edgar`).
     """
-    if EPS_CACHE.exists():
-        cached = pd.read_csv(EPS_CACHE, index_col="Ticker")["TrailingEPS"]
+    columns = ["Ticker", "PeriodEnd", "Filed", "TTM_EPS"]
+    if EPS_HISTORY_CACHE.exists():
+        cached = pd.read_csv(EPS_HISTORY_CACHE, parse_dates=["PeriodEnd", "Filed"])
     else:
-        cached = pd.Series(dtype=float, name="TrailingEPS")
+        cached = pd.DataFrame(columns=columns)
 
-    missing = tickers if refresh else [t for t in tickers if t not in cached.index]
+    missing = tickers if refresh else sorted(set(tickers) - set(cached["Ticker"]))
     if missing:
-        logger.info("Fetching trailing EPS for %d tickers", len(missing))
-        fetched = {}
-        for ticker in missing:
-            try:
-                info = yf.Ticker(ticker).info
-                fetched[ticker] = info.get("trailingEps", float("nan"))
-            except Exception as exc:
-                logger.warning("No EPS for %s: %s", ticker, exc)
-                fetched[ticker] = float("nan")
-        fetched_series = pd.Series(fetched, name="TrailingEPS", dtype=float)
-        cached = pd.concat([cached.drop(fetched_series.index, errors="ignore"), fetched_series])
-        EPS_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        cached.rename_axis("Ticker").to_csv(EPS_CACHE)
+        agent = edgar.user_agent()
+        if agent is None:
+            message = (
+                f"{len(missing)} tickers need EPS from SEC EDGAR, which requires the "
+                f"{edgar.USER_AGENT_ENV} environment variable, e.g. "
+                f'export {edgar.USER_AGENT_ENV}="Your Name you@example.com"'
+            )
+            if refresh and not (set(tickers) - set(cached["Ticker"])):
+                logger.warning("%s. Using the cached EPS history instead.", message)
+                missing = []
+            else:
+                raise RuntimeError(message)
+    if missing:
+        logger.info("Fetching EPS history from SEC EDGAR for %d tickers", len(missing))
+        fetched = edgar.fetch_ttm_history(missing, agent)
+        kept = cached[~cached["Ticker"].isin(missing)]
+        cached = (
+            pd.concat([kept, fetched], ignore_index=True) if not kept.empty else fetched
+        ).sort_values(["Ticker", "PeriodEnd"])
+        EPS_HISTORY_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        cached.to_csv(EPS_HISTORY_CACHE, index=False, date_format="%Y-%m-%d")
 
-    return cached.reindex(tickers)
+    return cached[cached["Ticker"].isin(tickers)].reset_index(drop=True)
 
 
 def load_prices(

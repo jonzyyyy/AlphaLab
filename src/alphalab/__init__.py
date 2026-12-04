@@ -4,7 +4,7 @@ from alphalab.backtest import BacktestResult, rebalance_schedule, run_backtest
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
-    load_trailing_eps,
+    load_eps_history,
     load_prices,
     load_universe,
     train_test_split_index,
@@ -28,7 +28,7 @@ __all__ = [
     "format_metrics_table",
     "holdings_frame",
     "load_benchmark",
-    "load_trailing_eps",
+    "load_eps_history",
     "load_prices",
     "load_universe",
     "metrics_table",

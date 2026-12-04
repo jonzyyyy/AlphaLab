@@ -1,6 +1,6 @@
 """Factor definitions.
 
-Every factor implements `compute(prices, as_of)` and may only use price data
+Every factor implements `compute(prices, as_of)` and may only use data known
 up to and including `as_of` — this is what keeps the backtest point-in-time.
 """
 
@@ -42,23 +42,34 @@ class Momentum(Factor):
 
 
 class Value(Factor):
-    """Trailing P/E: price as of the rebalance date over trailing-12m EPS.
+    """Trailing P/E: price as of `as_of` over the TTM EPS known at `as_of`.
 
-    The price side is point-in-time; EPS is a single snapshot fetched once
-    (see README for why yfinance cannot supply historical TTM EPS). Tickers
-    with zero or negative earnings get NaN so they are excluded from the
-    value ranking rather than rewarded for a meaningless ratio.
+    Both sides are point-in-time: EPS is the latest trailing-12-month figure
+    from a filing made strictly before `as_of` (see `load_eps_history`).
+    Tickers with zero or negative earnings, or whose latest known figure is
+    over `max_staleness_days` old (missed filings, data gaps), get NaN so
+    they are excluded from the value ranking rather than scored on a
+    meaningless or outdated ratio.
     """
 
     name = "trailing_pe"
     higher_is_better = False
 
-    def __init__(self, eps_ttm: pd.Series):
-        self.eps_ttm = eps_ttm.where(eps_ttm > 0)
+    def __init__(self, eps_history: pd.DataFrame, max_staleness_days: int = 200):
+        self.eps_history = eps_history.dropna(subset=["Filed", "TTM_EPS"]).sort_values("Filed")
+        self.max_staleness = pd.Timedelta(days=max_staleness_days)
+
+    def eps_as_of(self, as_of: pd.Timestamp) -> pd.Series:
+        """Latest TTM EPS per ticker from filings made before `as_of`."""
+        known = self.eps_history[self.eps_history["Filed"] < as_of]
+        latest = known.groupby("Ticker").last()
+        fresh = latest[as_of - latest["PeriodEnd"] <= self.max_staleness]
+        return fresh["TTM_EPS"].where(fresh["TTM_EPS"] > 0)
 
     def compute(self, prices: pd.DataFrame, as_of: pd.Timestamp) -> pd.Series:
         last_price = prices.loc[:as_of].iloc[-1]
-        return (last_price / self.eps_ttm.reindex(prices.columns)).rename(self.name)
+        eps = self.eps_as_of(as_of).reindex(prices.columns)
+        return (last_price / eps).rename(self.name)
 
 
 def compute_factor_table(

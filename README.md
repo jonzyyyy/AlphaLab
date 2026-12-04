@@ -10,7 +10,7 @@ completes in seconds.
 
 1. **Universe** — the largest S&P 500 names by market cap (default 100).
 2. **Factors**, evaluated at each rebalance date using only data up to that date:
-   - *Value*: trailing P/E = price as of the rebalance date ÷ trailing-12-month EPS (lower is better). Negative-earnings names are excluded from the value ranking.
+   - *Value*: trailing P/E = price as of the rebalance date ÷ the trailing-12-month EPS known on that date, from SEC filings (lower is better). Negative-earnings names are excluded from the value ranking.
    - *Momentum*: trailing 126-trading-day (~6 month) return (higher is better).
 3. **Selection** — stocks are ranked on each factor, ranks are averaged, and the top 5 composite names are held equal-weight.
 4. **Rebalancing** — quarterly.
@@ -42,6 +42,7 @@ Useful flags: `python -m alphalab --universe-size 50 --years 3 --top-n 10`.
 src/alphalab/
 ├── config.py      # Settings dataclass + data paths
 ├── data.py        # universe, EPS, and price loading with on-disk caches
+├── edgar.py       # point-in-time TTM EPS from SEC EDGAR filings
 ├── factors.py     # Factor interface, Momentum, Value
 ├── selection.py   # rank-based composite selection
 ├── metrics.py     # the single shared performance-metrics function
@@ -56,11 +57,19 @@ archive/           # original Colab notebooks kept for reference
 
 ## Data and caching
 
-- `data/sp500_market_caps.csv` and `data/trailing_eps.csv` are committed
+- `data/sp500_market_caps.csv` and `data/eps_history.csv` are committed
   snapshots, so a fresh clone never fires per-ticker requests. Rebuilding
   them (`python -m alphalab --refresh`) makes one yfinance `.info` request
   per ticker (~500 for the full universe) and takes several minutes — it is
   deliberately opt-in.
+- `data/eps_history.csv` is point-in-time trailing-12-month EPS built from
+  SEC EDGAR 10-Q/10-K filings: one row per filing, dated by when it was
+  filed. Fetching it (on refresh, or when a ticker is missing from the
+  snapshot) needs a contact User-Agent, which the SEC requires:
+
+  ```bash
+  export SEC_USER_AGENT="Your Name you@example.com"
+  ```
 - Prices are fetched in a single batch `yf.download` and cached as parquet
   in `data/cache/`, keyed by ticker set and date range. Reruns are fully
   offline. Delete `data/cache/` at any time to reclaim space or force fresh
@@ -75,14 +84,16 @@ Stated up front because they matter for interpreting the results:
 - **Survivorship bias.** The universe is *today's* S&P 500 membership applied
   historically. Companies that left the index are absent, which flatters
   returns.
-- **Frozen EPS in the value factor.** P/E at each rebalance uses the price as
-  of that date (point-in-time) but a *current* trailing-12-month EPS snapshot.
-  Truly point-in-time EPS was evaluated and rejected: yfinance only exposes
-  ~4–5 quarters of income statements, which cannot reconstruct TTM EPS at the
-  earlier rebalance dates, and interpolating it would be false precision. The
-  residual bias is that EPS is "known" at most a few quarters early. (The
-  original Colab version used *today's price and EPS* at every historical
-  date, which invalidated the backtest entirely; that is fixed.)
+- **Point-in-time EPS is approximate between annual reports.** Each
+  rebalance uses the latest trailing-12-month EPS filed with the SEC before
+  that date, as originally reported (later restatements ignored) and
+  adjusted for subsequent stock splits. For 10-Q filings, TTM EPS is
+  rebuilt as prior full year + current YTD − prior-year YTD, which is close
+  but not exact because share counts change. EPS counts as known on the
+  filing date, usually a few weeks after the earnings release, so the
+  signal lags slightly — a conservative choice. (Earlier versions divided
+  historical prices by a single current EPS snapshot, which leaked future
+  earnings into the value factor.)
 - **No transaction costs or slippage.** Quarterly turnover on a 5-stock book
   is modest, but costs are not modeled.
 - **Single train/test split.** One out-of-sample window; results are

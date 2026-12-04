@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
 PRICE_CACHE_DIR = DATA_DIR / "cache"
 MARKET_CAP_CACHE = DATA_DIR / "sp500_market_caps.csv"
-EPS_CACHE = DATA_DIR / "trailing_eps.csv"
+EPS_HISTORY_CACHE = DATA_DIR / "eps_history.csv"
 
 
 @dataclass(frozen=True)

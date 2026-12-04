@@ -11,7 +11,7 @@ from alphalab.backtest import BacktestResult, run_backtest
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
-    load_trailing_eps,
+    load_eps_history,
     load_prices,
     load_universe,
     train_test_split_index,
@@ -42,7 +42,7 @@ def run_pipeline(settings: Settings = Settings()) -> dict:
         test_index[0].date(), test_index[-1].date(),
     )
 
-    eps = load_trailing_eps(list(prices.columns), refresh=settings.refresh)
+    eps = load_eps_history(list(prices.columns), refresh=settings.refresh)
     factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 
     result: BacktestResult = run_backtest(

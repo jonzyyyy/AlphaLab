@@ -15,7 +15,7 @@ from alphalab import (
     Settings,
     Value,
     holdings_frame,
-    load_trailing_eps,
+    load_eps_history,
     load_prices,
     load_universe,
     format_metrics_table,
@@ -59,9 +59,9 @@ def cached_prices(tickers: tuple[str, ...], start: date, end: date, refresh: boo
     return load_prices(list(tickers), start, end, refresh=refresh)
 
 
-@st.cache_data(show_spinner="Loading trailing EPS…")
-def cached_trailing_eps(tickers: tuple[str, ...], refresh: bool) -> pd.Series:
-    return load_trailing_eps(list(tickers), refresh=refresh)
+@st.cache_data(show_spinner="Loading EPS history…")
+def cached_eps_history(tickers: tuple[str, ...], refresh: bool) -> pd.DataFrame:
+    return load_eps_history(list(tickers), refresh=refresh)
 
 
 settings = Settings(
@@ -80,7 +80,7 @@ tickers = tuple(universe["Ticker"].head(settings.universe_size))
 prices = cached_prices(tickers, start, end, settings.refresh)
 train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
 
-eps = cached_trailing_eps(tuple(prices.columns), settings.refresh)
+eps = cached_eps_history(tuple(prices.columns), settings.refresh)
 factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 
 result = run_backtest(
