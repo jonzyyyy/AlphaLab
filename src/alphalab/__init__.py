@@ -1,12 +1,20 @@
 """AlphaLab: factor-based equity strategy research."""
 
-from alphalab.backtest import BacktestResult, rebalance_schedule, run_backtest
+from alphalab.backtest import (
+    BacktestResult,
+    rebalance_schedule,
+    run_backtest,
+    signal_date,
+    universe_tickers,
+)
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
     load_eps_history,
+    load_market_caps,
+    load_membership,
     load_prices,
-    load_universe,
+    members_between,
     train_test_split_index,
 )
 from alphalab.factors import Factor, Momentum, Value, compute_factor_table
@@ -14,6 +22,7 @@ from alphalab.metrics import compute_metrics, format_metrics_table, metrics_tabl
 from alphalab.pipeline import holdings_frame, run_pipeline
 from alphalab.plotting import plot_cumulative_returns
 from alphalab.selection import select_stocks
+from alphalab.universe import PointInTimeUniverse
 
 __version__ = "0.1.0"
 
@@ -21,6 +30,7 @@ __all__ = [
     "BacktestResult",
     "Factor",
     "Momentum",
+    "PointInTimeUniverse",
     "Settings",
     "Value",
     "compute_factor_table",
@@ -29,13 +39,17 @@ __all__ = [
     "holdings_frame",
     "load_benchmark",
     "load_eps_history",
+    "load_market_caps",
+    "load_membership",
     "load_prices",
-    "load_universe",
+    "members_between",
     "metrics_table",
     "plot_cumulative_returns",
     "rebalance_schedule",
     "run_backtest",
     "run_pipeline",
     "select_stocks",
+    "signal_date",
     "train_test_split_index",
+    "universe_tickers",
 ]

@@ -12,23 +12,27 @@ import streamlit as st
 
 from alphalab import (
     Momentum,
+    PointInTimeUniverse,
     Settings,
     Value,
+    format_metrics_table,
     holdings_frame,
     load_eps_history,
+    load_market_caps,
+    load_membership,
     load_prices,
-    load_universe,
-    format_metrics_table,
+    members_between,
     metrics_table,
     run_backtest,
     train_test_split_index,
+    universe_tickers,
 )
 
 st.set_page_config(page_title="AlphaLab", page_icon="📈", layout="wide")
 
 st.title("AlphaLab — Value + Momentum Factor Strategy")
 st.caption(
-    "Ranks the largest S&P 500 names on trailing P/E and 6-month momentum, "
+    "Ranks the largest S&P 500 members at each rebalance on trailing P/E and 6-month momentum, "
     "holds the top composite picks equal-weight, rebalances quarterly, and "
     "compares the out-of-sample result against SPY."
 )
@@ -49,9 +53,14 @@ with st.sidebar:
     )
 
 
-@st.cache_data(show_spinner="Loading universe…")
-def cached_universe(refresh: bool) -> pd.DataFrame:
-    return load_universe(refresh=refresh)
+@st.cache_data(show_spinner="Loading index membership…")
+def cached_membership(refresh: bool) -> pd.DataFrame:
+    return load_membership(refresh=refresh)
+
+
+@st.cache_data(show_spinner="Loading market caps…")
+def cached_market_caps(tickers: tuple[str, ...], refresh: bool) -> pd.Series:
+    return load_market_caps(list(tickers), refresh=refresh)
 
 
 @st.cache_data(show_spinner="Downloading prices…")
@@ -75,16 +84,24 @@ settings = Settings(
 end = date.today()
 start = end - timedelta(days=settings.data_years * 365)
 
-universe = cached_universe(settings.refresh)
-tickers = tuple(universe["Ticker"].head(settings.universe_size))
-prices = cached_prices(tickers, start, end, settings.refresh)
+membership = cached_membership(settings.refresh)
+candidates = tuple(members_between(membership, start, end))
+market_caps = cached_market_caps(candidates, settings.refresh)
+prices = cached_prices(tuple(market_caps.index), start, end, settings.refresh)
 train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
+universe = PointInTimeUniverse(membership, market_caps, prices, settings.universe_size)
 
-eps = cached_eps_history(tuple(prices.columns), settings.refresh)
+needed = universe_tickers(universe, prices.index, test_index, settings.rebalance_freq)
+eps = cached_eps_history(tuple(needed), settings.refresh)
 factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 
 result = run_backtest(
-    prices, factors, settings.top_n_stocks, test_index, settings.rebalance_freq
+    prices,
+    factors,
+    settings.top_n_stocks,
+    test_index,
+    settings.rebalance_freq,
+    universe=universe,
 )
 benchmark_prices = cached_prices(
     (settings.benchmark_ticker,), start, end, settings.refresh
@@ -143,7 +160,8 @@ with right:
     st.dataframe(format_metrics_table(metrics), width="stretch")
 
 st.caption(
-    "Known limitations: today's index membership applied historically "
-    "(survivorship bias), EPS frozen at the latest trailing-twelve-month "
-    "snapshot, no transaction costs. See the README for details."
+    "Known limitations: historical market caps are estimated from today's, "
+    "acquired companies with no remaining price history are missing, "
+    "quarterly TTM EPS is approximate, no transaction costs. "
+    "See the README for details."
 )

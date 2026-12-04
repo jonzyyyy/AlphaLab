@@ -3,12 +3,12 @@
 A small, self-contained quantitative research project: a cross-sectional
 **value + momentum** strategy on the S&P 500, backtested point-in-time and
 benchmarked against SPY. Everything runs locally on a laptop — the default
-run makes two batch price downloads, caches them to disk (~0.5 MB), and
+run makes two batch price downloads, caches them to disk (~4 MB), and
 completes in seconds.
 
 ## Strategy
 
-1. **Universe** — the largest S&P 500 names by market cap (default 100).
+1. **Universe** — rebuilt at every rebalance: the largest companies (default 100) by market cap *on that date* among those that were S&P 500 members *on that date*, so companies that later shrank or left the index are included while they qualified.
 2. **Factors**, evaluated at each rebalance date using only data up to that date:
    - *Value*: trailing P/E = price as of the rebalance date ÷ the trailing-12-month EPS known on that date, from SEC filings (lower is better). Negative-earnings names are excluded from the value ranking.
    - *Momentum*: trailing 126-trading-day (~6 month) return (higher is better).
@@ -41,8 +41,9 @@ Useful flags: `python -m alphalab --universe-size 50 --years 3 --top-n 10`.
 ```
 src/alphalab/
 ├── config.py      # Settings dataclass + data paths
-├── data.py        # universe, EPS, and price loading with on-disk caches
+├── data.py        # membership, market caps, EPS, and prices with on-disk caches
 ├── edgar.py       # point-in-time TTM EPS from SEC EDGAR filings
+├── universe.py    # point-in-time index membership + market-cap ranking
 ├── factors.py     # Factor interface, Momentum, Value
 ├── selection.py   # rank-based composite selection
 ├── metrics.py     # the single shared performance-metrics function
@@ -57,11 +58,17 @@ archive/           # original Colab notebooks kept for reference
 
 ## Data and caching
 
-- `data/sp500_market_caps.csv` and `data/eps_history.csv` are committed
-  snapshots, so a fresh clone never fires per-ticker requests. Rebuilding
-  them (`python -m alphalab --refresh`) makes one yfinance `.info` request
-  per ticker (~500 for the full universe) and takes several minutes — it is
-  deliberately opt-in.
+- `data/sp500_membership.csv`, `data/sp500_market_caps.csv` and
+  `data/eps_history.csv` are committed snapshots, so a fresh clone never
+  fires per-ticker requests. Rebuilding them (`python -m alphalab --refresh`)
+  makes one yfinance `.info` request per company that was an index member
+  during the window (~580) plus the SEC requests below, and takes several
+  minutes — it is deliberately opt-in.
+- `data/sp500_membership.csv` is historical S&P 500 membership (each
+  ticker's join and leave dates) from the MIT-licensed
+  [fja05680/sp500](https://github.com/fja05680/sp500) dataset. Ticker
+  renames where Yahoo files the history under the new symbol (BK→BNY,
+  FI→FISV, MMC→MRSH) are mapped in `RENAMED_TICKERS` in `data.py`.
 - `data/eps_history.csv` is point-in-time trailing-12-month EPS built from
   SEC EDGAR 10-Q/10-K filings: one row per filing, dated by when it was
   filed. Fetching it (on refresh, or when a ticker is missing from the
@@ -73,7 +80,7 @@ archive/           # original Colab notebooks kept for reference
 - Prices are fetched in a single batch `yf.download` and cached as parquet
   in `data/cache/`, keyed by ticker set and date range. Reruns are fully
   offline. Delete `data/cache/` at any time to reclaim space or force fresh
-  data; a default run recreates ~0.5 MB.
+  data; a default run recreates ~2 MB per date range.
 - To shrink the footprint further, lower `universe_size` or `data_years` in
   `Settings` (or the CLI flags / app sidebar).
 
@@ -81,9 +88,19 @@ archive/           # original Colab notebooks kept for reference
 
 Stated up front because they matter for interpreting the results:
 
-- **Survivorship bias.** The universe is *today's* S&P 500 membership applied
-  historically. Companies that left the index are absent, which flatters
-  returns.
+- **Residual survivorship bias.** The universe is point-in-time (members
+  and market caps as of each rebalance), but companies that were acquired or
+  taken private (e.g. EA, Kellanova, Hologic) have no remaining Yahoo price
+  history, so they drop out while they were still members. Acquisitions
+  usually happen at a premium, so this slightly *understates* returns. The
+  membership snapshot is only as current as the upstream dataset.
+- **Historical market caps are estimated** as today's market cap × (price
+  then ÷ price now). Splits cancel out; buybacks and share issuance do not,
+  shifting a company's estimate by a few percent a year — enough to move
+  names near the top-100 cutoff in or out, not to change the picture.
+  (Earlier versions ranked the universe by *today's* market caps and index
+  list, which only included companies that later became large — e.g. WDC
+  was held from Sep 2025, when it ranked ~#237.)
 - **Point-in-time EPS is approximate between annual reports.** Each
   rebalance uses the latest trailing-12-month EPS filed with the SEC before
   that date, as originally reported (later restatements ignored) and
@@ -105,5 +122,4 @@ Stated up front because they matter for interpreting the results:
 - Max drawdown and turnover in the metrics table
 - Simple transaction-cost model
 - Walk-forward evaluation instead of a single split
-- Point-in-time universe membership
 - Unit tests for metrics and selection

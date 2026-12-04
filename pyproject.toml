@@ -12,7 +12,6 @@ dependencies = [
     "pandas>=2.3",
     "numpy>=2.2",
     "matplotlib>=3.10",
-    "pytickersymbols>=1.15",
     "pyarrow>=17",
 ]
 

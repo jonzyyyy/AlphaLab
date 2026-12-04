@@ -1,9 +1,9 @@
-"""Data access layer: ticker universe, point-in-time EPS, and price history.
+"""Data access layer: index membership, market caps, point-in-time EPS, and prices.
 
 Design goals for running on a laptop:
-- The default path never makes per-ticker network calls. The universe and
-  EPS-history snapshots are read from committed CSVs, and prices come from a single
-  batch `yf.download` that is cached to parquet on disk.
+- The default path never makes per-ticker network calls. The membership,
+  market-cap, and EPS-history snapshots are read from committed CSVs, and
+  prices come from a single batch `yf.download` cached to parquet on disk.
 - Expensive refreshes (hundreds of yfinance `.info` / SEC EDGAR requests)
   only happen when `refresh=True` is passed explicitly.
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import urllib.request
 from datetime import date
 
 import pandas as pd
@@ -21,65 +22,104 @@ from alphalab import edgar
 from alphalab.config import (
     EPS_HISTORY_CACHE,
     MARKET_CAP_CACHE,
+    MEMBERSHIP_CACHE,
     PRICE_CACHE_DIR,
 )
 
 logger = logging.getLogger(__name__)
 
 
-def load_universe(refresh: bool = False) -> pd.DataFrame:
-    """Return the S&P 500 universe sorted by market cap (largest first).
+MEMBERSHIP_URL = (
+    "https://raw.githubusercontent.com/fja05680/sp500/master/sp500_ticker_start_end.csv"
+)
+# Symbol changes where Yahoo files the company's whole price history under the
+# new ticker, so the old one has no prices. Acquired/delisted companies are
+# not renames and stay as they are (they simply have no prices).
+RENAMED_TICKERS = {"BK": "BNY", "FI": "FISV", "MMC": "MRSH"}
 
-    Columns: Ticker, MarketCap, CompanyName. Reads the committed snapshot by
-    default; `refresh=True` rebuilds it from yfinance (one `.info` request
-    per ticker, ~500 requests, several minutes).
+
+def load_membership(refresh: bool = False) -> pd.DataFrame:
+    """Historical S&P 500 membership: one row per stint in the index.
+
+    Columns: Ticker (Yahoo format), Start, End (NaT = still a member; a
+    ticker is a member on dates Start <= d < End). Source: the MIT-licensed
+    fja05680/sp500 dataset, kept as a committed snapshot; `refresh=True`
+    re-downloads it.
     """
-    if not refresh and MARKET_CAP_CACHE.exists():
-        return pd.read_csv(MARKET_CAP_CACHE)
-    if not refresh:
-        raise FileNotFoundError(
-            f"Universe snapshot not found at {MARKET_CAP_CACHE}. "
-            "Run with refresh=True (CLI: --refresh) to rebuild it — note this "
-            "makes one yfinance request per S&P 500 ticker."
+    if refresh or not MEMBERSHIP_CACHE.exists():
+        logger.info("Downloading S&P 500 membership history")
+        request = urllib.request.Request(
+            MEMBERSHIP_URL, headers={"User-Agent": "AlphaLab research script"}
         )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            raw = pd.read_csv(response)
+        MEMBERSHIP_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        raw.to_csv(MEMBERSHIP_CACHE, index=False)
 
-    from pytickersymbols import PyTickerSymbols
+    raw = pd.read_csv(MEMBERSHIP_CACHE, parse_dates=["start_date", "end_date"])
+    tickers = raw["ticker"].str.replace(".", "-", regex=False).replace(RENAMED_TICKERS)
+    return pd.DataFrame({"Ticker": tickers, "Start": raw["start_date"], "End": raw["end_date"]})
 
-    tickers = sorted(set(PyTickerSymbols().get_sp_500_nyc_yahoo_tickers()))
-    logger.warning("Rebuilding universe snapshot: ~%d yfinance .info requests", len(tickers))
 
-    rows = []
-    for ticker in tickers:
-        try:
-            info = yf.Ticker(ticker).info
-        except Exception as exc:  # yfinance raises a mix of network/JSON errors
-            logger.warning("Skipping %s: %s", ticker, exc)
-            continue
-        market_cap = info.get("marketCap")
-        if market_cap:
+def members_between(membership: pd.DataFrame, start: date, end: date) -> list[str]:
+    """Every ticker that was an index member at any point in [start, end]."""
+    start_ts, end_ts = pd.Timestamp(start), pd.Timestamp(end)
+    active = (membership["Start"] <= end_ts) & (
+        membership["End"].isna() | (membership["End"] > start_ts)
+    )
+    return sorted(set(membership.loc[active, "Ticker"]))
+
+
+def load_market_caps(tickers: list[str], refresh: bool = False) -> pd.Series:
+    """Current market cap per ticker (largest first), one share class per company.
+
+    Read from a committed snapshot; tickers missing from it (or all of them,
+    with refresh=True) are fetched with one yfinance `.info` request each.
+    Tickers Yahoo no longer knows (acquired/delisted) are recorded with no
+    market cap so they are not re-requested on every run. Dual share classes
+    (GOOG/GOOGL, FOX/FOXA, NWS/NWSA) share a CompanyName; the most liquid
+    class by dollar volume is kept.
+    """
+    columns = ["Ticker", "MarketCap", "CompanyName", "DollarVolume"]
+    if MARKET_CAP_CACHE.exists():
+        cached = pd.read_csv(MARKET_CAP_CACHE).reindex(columns=columns)
+    else:
+        cached = pd.DataFrame(columns=columns)
+
+    missing = tickers if refresh else sorted(set(tickers) - set(cached["Ticker"]))
+    if missing:
+        logger.warning("Fetching market caps: %d yfinance .info requests", len(missing))
+        rows = []
+        for ticker in missing:
+            try:
+                info = yf.Ticker(ticker).info
+            except Exception as exc:  # yfinance raises a mix of network/JSON errors
+                if "404" not in str(exc):
+                    logger.warning("Skipping %s (will retry next run): %s", ticker, exc)
+                    continue
+                info = {}
             price = info.get("regularMarketPrice") or info.get("previousClose") or 0
             rows.append(
                 {
                     "Ticker": ticker,
-                    "MarketCap": market_cap,
+                    "MarketCap": info.get("marketCap"),
                     "CompanyName": info.get("longName", ticker),
                     "DollarVolume": (info.get("averageVolume") or 0) * price,
                 }
             )
+        fetched = pd.DataFrame(rows, columns=columns)
+        parts = [f for f in (cached[~cached["Ticker"].isin(missing)], fetched) if not f.empty]
+        cached = pd.concat(parts, ignore_index=True) if parts else fetched
+        MARKET_CAP_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        cached.sort_values("MarketCap", ascending=False).to_csv(MARKET_CAP_CACHE, index=False)
 
-    # Dual share classes (GOOG/GOOGL, FOX/FOXA, NWS/NWSA) share a CompanyName;
-    # keep the most liquid class by sorting on dollar volume before deduping.
-    universe = (
-        pd.DataFrame(rows)
-        .sort_values("DollarVolume", ascending=False)
+    known = cached[cached["Ticker"].isin(tickers)].dropna(subset=["MarketCap"])
+    return (
+        known.sort_values("DollarVolume", ascending=False)
         .drop_duplicates(subset="CompanyName")
-        .drop(columns="DollarVolume")
-        .sort_values("MarketCap", ascending=False)
-        .reset_index(drop=True)
+        .set_index("Ticker")["MarketCap"]
+        .sort_values(ascending=False)
     )
-    MARKET_CAP_CACHE.parent.mkdir(parents=True, exist_ok=True)
-    universe.to_csv(MARKET_CAP_CACHE, index=False)
-    return universe
 
 
 def load_eps_history(tickers: list[str], refresh: bool = False) -> pd.DataFrame:

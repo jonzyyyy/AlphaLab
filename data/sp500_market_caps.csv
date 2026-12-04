@@ -1,474 +1,585 @@
-Ticker,MarketCap,CompanyName
-NVDA,5009871732736,NVIDIA Corporation
-AAPL,4891182891008,Apple Inc.
-GOOG,3902449909760,Alphabet Inc.
-MSFT,2835433652224,Microsoft Corporation
-AMZN,2496832733184,"Amazon.com, Inc."
-AVGO,1817015091200,Broadcom Inc.
-META,1510844137472,"Meta Platforms, Inc."
-TSLA,1236326809600,"Tesla, Inc."
-BRK-B,1067491590144,Berkshire Hathaway Inc.
-LLY,1066549444608,Eli Lilly and Company
-MU,1040114647040,"Micron Technology, Inc."
-JPM,938902814720,JPMorgan Chase & Co.
-WMT,871170899968,Walmart Inc.
-AMD,851091980288,"Advanced Micro Devices, Inc."
-V,676526292992,Visa Inc.
-XOM,650508042240,ExxonMobil Holdings Corporation
-JNJ,634767278080,Johnson & Johnson
-MA,476834856960,Mastercard Incorporated
-INTC,465662050304,Intel Corporation
-ABBV,458235346944,AbbVie Inc.
-CSCO,449993572352,"Cisco Systems, Inc."
-BAC,440343461888,Bank of America Corporation
-AMAT,425760751616,"Applied Materials, Inc."
-COST,414665998336,Costco Wholesale Corporation
-CAT,409341886464,Caterpillar Inc.
-CVX,387943301120,Chevron Corporation
-UNH,382092673024,UnitedHealth Group Incorporated
-LRCX,381686775808,Lam Research Corporation
-GE,367017000960,GE Aerospace
-KO,353879195648,The Coca-Cola Company
-PG,343258791936,The Procter & Gamble Company
-MS,337162567680,Morgan Stanley
-HD,332019924992,"The Home Depot, Inc."
-ORCL,331225366528,Oracle Corporation
-MRK,323719921664,"Merck & Co., Inc."
-GS,313070714880,"The Goldman Sachs Group, Inc."
-PM,300801851392,Philip Morris International Inc.
-NFLX,291850518528,"Netflix, Inc."
-RTX,286789435392,RTX Corporation
-KLAC,274997051392,KLA Corporation
-WFC,264124940288,Wells Fargo & Company
-TXN,255282479104,Texas Instruments Incorporated
-LIN,236851281920,Linde plc
-AXP,222554439680,American Express Company
-C,221735518208,Citigroup Inc.
-ANET,219082899456,"Arista Networks, Inc."
-TMO,211177619456,Thermo Fisher Scientific Inc.
-AMGN,202951901184,Amgen Inc.
-IBM,201795764224,International Business Machines Corporation
-VZ,193662418944,Verizon Communications Inc.
-TMUS,193177419776,"T-Mobile US, Inc."
-STX,192696664064,Seagate Technology Holdings plc
-MCD,188113534976,McDonald's Corporation
-APH,187819900928,Amphenol Corporation
-NEE,187245641728,"NextEra Energy, Inc."
-PEP,186650247168,"PepsiCo, Inc."
-UNP,182571286528,Union Pacific Corporation
-ADI,181128183808,"Analog Devices, Inc."
-ABT,179511263232,Abbott Laboratories
-WDC,179165773824,Western Digital Corporation
-WELL,177939857408,Welltower Inc.
-SCHW,177339645952,The Charles Schwab Corporation
-QCOM,175986376704,QUALCOMM Incorporated
-BLK,171654397952,"BlackRock, Inc."
-TJX,170367516672,"The TJX Companies, Inc."
-DE,169563897856,Deere & Company
-T,165348065280,AT&T Inc.
-BA,165165105152,The Boeing Company
-DIS,164708106240,The Walt Disney Company
-GILD,160547405824,"Gilead Sciences, Inc."
-ETN,156900376576,Eaton Corporation plc
-COP,146512035840,ConocoPhillips
-PLD,140853198848,"Prologis, Inc."
-PFE,139864358912,Pfizer Inc.
-CB,139532664832,Chubb Limited
-BKNG,137509945344,Booking Holdings Inc.
-CVS,137468411904,CVS Health Corporation
-DHR,134621831168,Danaher Corporation
-LMT,134458687488,Lockheed Martin Corporation
-CRM,134037544960,"Salesforce, Inc."
-BMY,126792204288,Bristol-Myers Squibb Company
-SYK,126604894208,Stryker Corporation
-SPGI,126214397952,S&P Global Inc.
-GLW,126212530176,Corning Incorporated
-PH,124515352576,Parker-Hannifin Corporation
-COF,124442345472,Capital One Financial Corporation
-PGR,124320759808,The Progressive Corporation
-MO,121885351936,"Altria Group, Inc."
-VRTX,121156550656,Vertex Pharmaceuticals Incorporated
-ISRG,120918843392,"Intuitive Surgical, Inc."
-SBUX,117674024960,Starbucks Corporation
-LOW,116425220096,"Lowe's Companies, Inc."
-HWM,115735093248,Howmet Aerospace Inc.
-FTNT,111633629184,"Fortinet, Inc."
-SO,109630029824,The Southern Company
-EQIX,106932355072,"Equinix, Inc."
-MDT,106512556032,Medtronic plc
-TT,106325467136,Trane Technologies plc
-GD,104588869632,General Dynamics Corporation
-NOW,102124888064,"ServiceNow, Inc."
-DUK,101752905728,Duke Energy Corporation
-PNC,100145012736,"The PNC Financial Services Group, Inc."
-ADP,99969540096,"Automatic Data Processing, Inc."
-USB,99648102400,U.S. Bancorp
-MAR,98732933120,"Marriott International, Inc."
-CSX,98607235072,CSX Corporation
-MCK,98450677760,McKesson Corporation
-NEM,98193588224,Newmont Corporation
-CEG,97970937856,Constellation Energy Corporation
-UPS,97572216832,"United Parcel Service, Inc."
-WM,95876210688,"Waste Management, Inc."
-PWR,93913645056,"Quanta Services, Inc."
-CME,92249309184,CME Group Inc.
-CMI,91714437120,Cummins Inc.
-MNST,91433975808,Monster Beverage Corporation
-WMB,90501873664,"The Williams Companies, Inc."
-MPC,90278486016,Marathon Petroleum Corporation
-FCX,89991241728,Freeport-McMoRan Inc.
-CDNS,89982205952,"Cadence Design Systems, Inc."
-ACN,89949372416,Accenture plc
-VLO,89822158848,Valero Energy Corporation
-ADBE,89481224192,Adobe Inc.
-MMM,89024004096,3M Company
-JCI,87472267264,Johnson Controls International plc
-SPG,87311712256,"Simon Property Group, Inc."
-HCA,84784955392,"HCA Healthcare, Inc."
-PSX,82901336064,Phillips 66
-EMR,82861187072,Emerson Electric Co.
-ICE,82446065664,"Intercontinental Exchange, Inc."
-CTAS,82394275840,Cintas Corporation
-ELV,81907195904,"Elevance Health, Inc."
-MCO,81654841344,Moody's Corporation
-ITW,81424850944,Illinois Tool Works Inc.
-INTU,81057210368,Intuit Inc.
-TRV,80772767744,"The Travelers Companies, Inc."
-CMCSA,79116853248,Comcast Corporation
-RCL,78725955584,Royal Caribbean Cruises Ltd.
-SHW,78309277696,The Sherwin-Williams Company
-EOG,77971488768,"EOG Resources, Inc."
-SLB,77791281152,SLB N.V.
-MDLZ,77686489088,"Mondelez International, Inc."
-AMT,77650395136,American Tower Corporation
-AON,77250781184,Aon plc
-HON,77063962624,Honeywell International Inc.
-NOC,77032251392,Northrop Grumman Corporation
-ROST,76631392256,"Ross Stores, Inc."
-CI,76600647680,The Cigna Group
-ECL,75636326400,Ecolab Inc.
-DLR,74907631616,"Digital Realty Trust, Inc."
-GM,74743873536,General Motors Company
-FDX,74513604608,FedEx Corporation
-HLT,73978888192,Hilton Worldwide Holdings Inc.
-AEP,73747988480,"American Electric Power Company, Inc."
-KMI,73107775488,"Kinder Morgan, Inc."
-CL,72617181184,Colgate-Palmolive Company
-ORLY,72429699072,"O'Reilly Automotive, Inc."
-SNPS,71511785472,"Synopsys, Inc."
-URI,71055400960,"United Rentals, Inc."
-PCAR,69596094464,PACCAR Inc
-MSI,69357936640,"Motorola Solutions, Inc."
-TDG,69173616640,TransDigm Group Incorporated
-REGN,68775452672,"Regeneron Pharmaceuticals, Inc."
-NXPI,67975307264,NXP Semiconductors N.V.
-ALL,66921717760,The Allstate Corporation
-RSG,66735419392,"Republic Services, Inc."
-APD,66329894912,"Air Products and Chemicals, Inc."
-BSX,65771216896,Boston Scientific Corporation
-MPWR,65530089472,"Monolithic Power Systems, Inc."
-GWW,65276858368,"W.W. Grainger, Inc."
-WBD,64608915456,"Warner Bros. Discovery, Inc."
-AFL,63928500224,Aflac Incorporated
-AJG,63662522368,Arthur J. Gallagher & Co.
-TFC,63231356928,Truist Financial Corporation
-HPE,63151263744,Hewlett Packard Enterprise Company
-D,62533337088,"Dominion Energy, Inc."
-TGT,62124257280,Target Corporation
-NKE,61861900288,"NIKE, Inc."
-O,61171511296,Realty Income Corporation
-MET,61017112576,"MetLife, Inc."
-SRE,60781715456,Sempra
-TRGP,60385767424,Targa Resources Corp.
-PSA,60221767680,Public Storage
-CTVA,59692183552,"Corteva, Inc."
-TEL,58840559616,TE Connectivity plc
-OKE,58693861376,"ONEOK, Inc."
-FANG,57579204608,"Diamondback Energy, Inc."
-F,57260036096,Ford Motor Company
-CARR,57210376192,Carrier Global Corporation
-OXY,56992567296,Occidental Petroleum Corporation
-BKR,56795930624,Baker Hughes Company
-NUE,56379547648,Nucor Corporation
-DAL,55937413120,"Delta Air Lines, Inc."
-LHX,55927603200,"L3Harris Technologies, Inc."
-AME,55460253696,"AMETEK, Inc."
-TER,54777233408,"Teradyne, Inc."
-KEYS,54459228160,"Keysight Technologies, Inc."
-ETR,54101700608,Entergy Corporation
-FAST,53955338240,Fastenal Company
-CAH,53405962240,"Cardinal Health, Inc."
-EA,52422107136,Electronic Arts Inc.
-FITB,52046356480,Fifth Third Bancorp
-DVN,51949277184,Devon Energy Corporation
-NDAQ,51476221952,"Nasdaq, Inc."
-ROK,51426369536,"Rockwell Automation, Inc."
-WAB,51095531520,Westinghouse Air Brake Technologies Corporation
-XEL,50984095744,Xcel Energy Inc.
-STT,50929852416,State Street Corporation
-PYPL,49530224640,"PayPal Holdings, Inc."
-VTR,48874643456,"Ventas, Inc."
-EXC,48633081856,Exelon Corporation
-EBAY,48569159680,eBay Inc.
-ODFL,48454533120,"Old Dominion Freight Line, Inc."
-AZO,48280768512,"AutoZone, Inc."
-PCG,47839973376,PG&E Corporation
-EW,47578353664,Edwards Lifesciences Corporation
-GRMN,46869843968,Garmin Ltd.
-AMP,46754762752,"Ameriprise Financial, Inc."
-HUM,46742343680,Humana Inc.
-ADSK,44287717376,"Autodesk, Inc."
-BDX,43083501568,"Becton, Dickinson and Company"
-TTWO,43009679360,"Take-Two Interactive Software, Inc."
-IDXX,42937593856,"IDEXX Laboratories, Inc."
-MCHP,42821640192,Microchip Technology Incorporated
-AIG,41918103552,"American International Group, Inc."
-PRU,41665122304,"Prudential Financial, Inc."
-ED,41647542272,"Consolidated Edison, Inc."
-ADM,41409703936,Archer-Daniels-Midland Company
-LYV,41246019584,"Live Nation Entertainment, Inc."
-DHI,41048956928,"D.R. Horton, Inc."
-YUM,41045512192,"Yum! Brands, Inc."
-CBRE,40836202496,"CBRE Group, Inc."
-CMG,40778113024,"Chipotle Mexican Grill, Inc."
-PAYX,40387788800,"Paychex, Inc."
-KDP,40381407232,Keurig Dr Pepper Inc.
-MSCI,40042430464,MSCI Inc.
-PEG,39771029504,Public Service Enterprise Group Incorporated
-SYY,39741755392,Sysco Corporation
-A,39136595968,"Agilent Technologies, Inc."
-HIG,38523604992,"The Hartford Insurance Group, Inc."
-UAL,38386860032,"United Airlines Holdings, Inc."
-IRM,38175391744,Iron Mountain Incorporated
-WEC,37709258752,"WEC Energy Group, Inc."
-WAT,36788277248,Waters Corporation
-KMB,36413853696,Kimberly-Clark Corporation
-ROP,36329926656,"Roper Technologies, Inc."
-VMC,36292444160,Vulcan Materials Company
-MTB,36175273984,M&T Bank Corporation
-ACGL,36112908288,Arch Capital Group Ltd.
-CCL,36062863360,Carnival Corporation Ltd.
-HSY,35355602944,The Hershey Company
-HBAN,35074404352,Huntington Bancshares Incorporated
-KR,34841251840,The Kroger Co.
-IQV,34723545088,IQVIA Holdings Inc.
-ON,33785200640,ON Semiconductor Corporation
-MLM,33601683456,"Martin Marietta Materials, Inc."
-EQT,33171113984,EQT Corporation
-IR,33028829184,Ingersoll Rand Inc.
-NTAP,32863608832,"NetApp, Inc."
-CCI,32731299840,Crown Castle Inc.
-EXR,32598700032,Extra Space Storage Inc.
-RJF,32522530816,"Raymond James Financial, Inc."
-ZTS,31588839424,Zoetis Inc.
-AEE,31488798720,Ameren Corporation
-CNC,31311667200,Centene Corporation
-EXPE,31198539776,"Expedia Group, Inc."
-DTE,31091914752,DTE Energy Company
-EIX,30687318016,Edison International
-LVS,30534328320,Las Vegas Sands Corp.
-KHC,30438912000,The Kraft Heinz Company
-CFG,30382069760,"Citizens Financial Group, Inc."
-TDY,30361798656,Teledyne Technologies Incorporated
-ATO,29915371520,Atmos Energy Corporation
-BIIB,29850748928,Biogen Inc.
-NRG,29755420672,"NRG Energy, Inc."
-VICI,29431873536,VICI Properties Inc.
-ILMN,29365817344,"Illumina, Inc."
-CNP,29149792256,"CenterPoint Energy, Inc."
-EL,29048514560,The Estée Lauder Companies Inc.
-FE,28875282432,FirstEnergy Corp.
-TPR,28811577344,"Tapestry, Inc."
-XYL,28463794176,Xylem Inc.
-RMD,28325160960,ResMed Inc.
-CINF,28278282240,Cincinnati Financial Corporation
-ES,28172156928,Eversource Energy
-WRB,28000034816,W. R. Berkley Corporation
-WTW,27872540672,Willis Towers Watson Public Limited Company
-HAL,27868870656,Halliburton Company
-DXCM,27605354496,"DexCom, Inc."
-OTIS,27381547008,Otis Worldwide Corporation
-PPL,27250130944,PPL Corporation
-DOV,27232339968,Dover Corporation
-FISV,27206619136,"Fiserv, Inc."
-AVB,27111135232,"AvalonBay Communities, Inc."
-JBHT,27071369216,"J.B. Hunt Transport Services, Inc."
-MTD,26819123200,Mettler-Toledo International Inc.
-VRSK,26379937792,"Verisk Analytics, Inc."
-RF,26335293440,Regions Financial Corporation
-AWK,26296475648,"American Water Works Company, Inc."
-EQR,26219474944,Equity Residential
-CPRT,25867171840,"Copart, Inc."
-DG,25859373056,Dollar General Corporation
-PPG,25856399360,"PPG Industries, Inc."
-VRSN,25312000000,"VeriSign, Inc."
-DGX,25149673472,Quest Diagnostics Incorporated
-TROW,24962060288,"T. Rowe Price Group, Inc."
-PHM,24525117440,"PulteGroup, Inc."
-LH,24335138816,Labcorp Holdings Inc.
-KEY,24281591808,KeyCorp
-L,24260151296,Loews Corporation
-SYF,23719534592,Synchrony Financial
-PFG,23631755264,"Principal Financial Group, Inc."
-HPQ,23548958720,HP Inc.
-INCY,23508367360,Incyte Corporation
-DLTR,23147429888,"Dollar Tree, Inc."
-CHD,23135172608,"Church & Dwight Co., Inc."
-WST,23097325568,"West Pharmaceutical Services, Inc."
-CMS,23076294656,CMS Energy Corporation
-BRO,22933211136,"Brown & Brown, Inc."
-EXPD,22927685632,"Expeditors International of Washington, Inc."
-OMC,22703595520,Omnicom Group Inc.
-PKG,22665805824,Packaging Corporation of America
-DRI,22484365312,"Darden Restaurants, Inc."
-NI,22380224512,NiSource Inc.
-IP,22324434944,International Paper Company
-RL,22234114048,Ralph Lauren Corporation
-STZ,22231896064,"Constellation Brands, Inc."
-NTRS,22173585408,Northern Trust Corporation
-GPN,22135140352,Global Payments Inc.
-FFIV,22128193536,"F5, Inc."
-LUV,22053507072,Southwest Airlines Co.
-CHRW,21983911936,"C.H. Robinson Worldwide, Inc."
-DOW,21554647040,Dow Inc.
-CTSH,21497849856,Cognizant Technology Solutions Corporation
-FIS,21455652864,"Fidelity National Information Services, Inc."
-MRNA,21454233600,"Moderna, Inc."
-SNA,20903964672,Snap-on Incorporated
-STE,20862767104,STERIS plc
-FOXA,20747290624,Fox Corporation
-ULTA,20435398656,"Ulta Beauty, Inc."
-LEN,20389363712,Lennar Corporation
-EFX,20270843904,Equifax Inc.
-TSN,20229834752,"Tyson Foods, Inc."
-AMCCF,20227624960,Amcor plc
-ESS,20227080192,"Essex Property Trust, Inc."
-EVRG,20096124928,"Evergy, Inc."
-VTRS,20076888064,Viatris Inc.
-LYB,19470376960,LyondellBasell Industries N.V.
-IFF,19387746304,International Flavors & Fragrances Inc.
-LNT,19355281408,Alliant Energy Corporation
-GIS,19229511680,"General Mills, Inc."
-CF,19214413824,"CF Industries Holdings, Inc."
-FTV,18995890176,Fortive Corporation
-DD,18592172032,"DuPont de Nemours, Inc."
-ROL,18552967168,"Rollins, Inc."
-SBAC,18409359360,SBA Communications Corporation
-BBY,18005835776,"Best Buy Co., Inc."
-INVH,17690570752,Invitation Homes Inc.
-ZBH,17672798208,"Zimmer Biomet Holdings, Inc."
-KIM,17601572864,Kimco Realty Corporation
-WY,17261760512,Weyerhaeuser Company
-BR,17223833600,"Broadridge Financial Solutions, Inc."
-NVR,17179467776,"NVR, Inc."
-GPC,17123560448,Genuine Parts Company
-CDW,17095967744,CDW Corporation
-HST,16997273600,"Host Hotels & Resorts, Inc."
-BALL,16997177344,Ball Corporation
-BEN,16883011584,"Franklin Resources, Inc."
-AKAM,16773120000,"Akamai Technologies, Inc."
-CHTR,16619411456,"Charter Communications, Inc."
-TXT,16611613696,Textron Inc.
-IEX,16525341696,IDEX Corporation
-NDSN,16479696896,Nordson Corporation
-NWSA,16360182784,News Corporation
-TSCO,16268427264,Tractor Supply Company
-MAS,15991487488,Masco Corporation
-MAA,15975451648,"Mid-America Apartment Communities, Inc."
-J,15888962560,Jacobs Solutions Inc.
-GEN,15566891008,Gen Digital Inc.
-REG,15356708864,Regency Centers Corporation
-DVA,15111716864,DaVita Inc.
-UDR,14668715008,"UDR, Inc."
-SWK,14186875904,"Stanley Black & Decker, Inc."
-LDOS,14105581568,"Leidos Holdings, Inc."
-HRL,13928470528,Hormel Foods Corporation
-AIZ,13721722880,"Assurant, Inc."
-COO,13712603136,"The Cooper Companies, Inc."
-PTC,13689746432,PTC Inc.
-ALB,13544794112,Albemarle Corporation
-MKC,13431823360,"McCormick & Company, Incorporated"
-IVZ,13267868672,Invesco Ltd.
-BWA,13207351296,BorgWarner Inc.
-ALLE,13041241088,Allegion plc
-PNW,12853110784,Pinnacle West Capital Corporation
-APA,12777950208,APA Corporation
-SJM,12646122496,The J. M. Smucker Company
-HAS,12562958336,"Hasbro, Inc."
-ZBRA,12380871680,Zebra Technologies Corporation
-TRMB,12333930496,Trimble Inc.
-BXP,12323102720,"BXP, Inc."
-AVY,12307302400,Avery Dennison Corporation
-TYL,12224915456,"Tyler Technologies, Inc."
-BF-B,11967179776,Brown-Forman Corporation
-APTV,11967140864,Aptiv PLC
-ALGN,11961302016,"Align Technology, Inc."
-GNRC,11892062208,Generac Holdings Inc.
-MGM,11651465216,MGM Resorts International
-BAX,11568905216,Baxter International Inc.
-CLX,11554035712,The Clorox Company
-HII,11332204544,"Huntington Ingalls Industries, Inc."
-CSGP,11295119360,"CoStar Group, Inc."
-CPT,11269573632,Camden Property Trust
-TECH,11156042752,Bio-Techne Corporation
-DPZ,11015225344,"Domino's Pizza, Inc."
-FRT,10958671872,Federal Realty Investment Trust
-CRL,10913844224,"Charles River Laboratories International, Inc."
-JKHY,10698826752,"Jack Henry & Associates, Inc."
-AES,10583260160,The AES Corporation
-MOH,10312110080,"Molina Healthcare, Inc."
-PNR,10161756160,Pentair plc
-ZION,10112113664,"Zions Bancorporation, National Association"
-WYNN,10059009024,"Wynn Resorts, Limited"
-HSIC,9736465408,"Henry Schein, Inc."
-AAL,9582014464,American Airlines Group Inc.
-UHS,9428536320,"Universal Health Services, Inc."
-IT,9406740480,"Gartner, Inc."
-SWKS,9055943680,"Skyworks Solutions, Inc."
-FDS,9046452224,FactSet Research Systems Inc.
-NCLH,8892963840,Norwegian Cruise Line Holdings Ltd.
-ARE,8877286400,"Alexandria Real Estate Equities, Inc."
-MTCH,8843133952,"Match Group, Inc."
-BIO,8415451648,"Bio-Rad Laboratories, Inc."
-AOS,8377223680,A. O. Smith Corporation
-KMX,8271998464,"CarMax, Inc."
-VNO,8134339072,Vornado Realty Trust
-LNC,7908578304,Lincoln National Corporation
-EMN,7798666752,Eastman Chemical Company
-TAP,7680228352,Molson Coors Beverage Company
-OCLCF,7676472320,Oracle Corporation Japan
-ETSY,7650534400,"Etsy, Inc."
-QRVO,7631739904,"Qorvo, Inc."
-MOS,7087980032,The Mosaic Company
-CAG,7068414464,"Conagra Brands, Inc."
-MHK,6904162304,"Mohawk Industries, Inc."
-LW,6815041024,"Lamb Weston Holdings, Inc."
-PAYC,6777248768,"Paycom Software, Inc."
-POOL,6697131008,Pool Corporation
-VFC,6681670144,V.F. Corporation
-LKQ,6578699264,LKQ Corporation
-LUMN,6532172288,"Lumen Technologies, Inc."
-CPB,6512824320,The Campbell's Company
-CZR,6098585600,"Caesars Entertainment, Inc."
-TFX,5848095232,Teleflex Incorporated
-ALK,5146584576,"Alaska Air Group, Inc."
-CE,5091631616,Celanese Corporation
-ENPH,4836995072,"Enphase Energy, Inc."
-EPAM,4694163968,"EPAM Systems, Inc."
-MKTX,4147098624,MarketAxess Holdings Inc.
-BBWI,4011079936,"Bath & Body Works, Inc."
-RHI,3609940992,Robert Half Inc.
-OGN,3550479872,Organon & Co.
-AAP,3366369792,"Advance Auto Parts, Inc."
-SEDG,2590855168,"SolarEdge Technologies, Inc."
-XRAY,2590224128,DENTSPLY SIRONA Inc.
-WHR,2415957760,Whirlpool Corporation
-NWL,2158632960,Newell Brands Inc.
-DXC,1628906624,DXC Technology Company
-FMC,1415061376,FMC Corporation
-DPUKY,991010240,Domino's Pizza Group plc
-BALY,671577472,Bally's Corporation
-UHT,608167488,Universal Health Realty Income Trust
-SBNY,59825336,Signature Bank
-FXBY,11790782,Foxby Corp.
-FRCB,74487,First Republic Bank
+Ticker,MarketCap,CompanyName,DollarVolume
+AAPL,5012438646784.0,Apple Inc.,15140134839.335999
+GOOGL,3488914341888.0,Alphabet Inc.,9552321452.960001
+GOOG,3443426328576.0,Alphabet Inc.,6159798659.08
+NVDA,3333976489984.0,NVIDIA Corporation,26792618394.39
+MSFT,3328160563200.0,Microsoft Corporation,10958003537.960001
+AMZN,2743833722880.0,"Amazon.com, Inc.",10824993270.0
+TSLA,1620591247360.0,"Tesla, Inc.",14743652849.94
+META,1598737088512.0,"Meta Platforms, Inc.",13089416629.875
+AVGO,1508681973760.0,Broadcom Inc.,8257521045.375
+LLY,1263891513344.0,Eli Lilly and Company,3825064232.805
+BRK-B,1229629292544.0,Berkshire Hathaway Inc.,2777329656.54
+WMT,1003032608768.0,Walmart Inc.,2878080850.31
+JPM,842837393408.0,JPMorgan Chase & Co.,2384146499.56
+MU,832247300096.0,"Micron Technology, Inc.",22177038640.3
+V,803376136192.0,Visa Inc.,2857055892.2799997
+AMD,747742625792.0,"Advanced Micro Devices, Inc.",13571033350.8438
+XOM,659732627456.0,ExxonMobil Holdings Corporation,2226372268.8599997
+JNJ,644124049408.0,Johnson & Johnson,2035845945.36
+MA,580259938304.0,Mastercard Incorporated,2022138704.6200001
+ABBV,510293147648.0,AbbVie Inc.,1492903751.76
+COST,488957804544.0,Costco Wholesale Corporation,2671247409.6000004
+CSCO,428622970880.0,"Cisco Systems, Inc.",2146683575.52
+PLTR,427637637120.0,Palantir Technologies Inc.,4205728296.72
+CVX,414446256128.0,Chevron Corporation,1845096073.2
+KO,410100367360.0,The Coca-Cola Company,1707100239.76
+PG,407883448320.0,The Procter & Gamble Company,1653933423.6599998
+PANW,382684528640.0,"Palo Alto Networks, Inc.",3223996355.92
+MRK,357041537024.0,"Merck & Co., Inc.",1484144700.8500001
+HD,356323033088.0,"The Home Depot, Inc.",1823042649.7499998
+GE,348430761984.0,GE Aerospace,1580797123.515
+UNH,324947083264.0,UnitedHealth Group Incorporated,2297603653.74
+BAC,320665845760.0,Bank of America Corporation,1809918596.9004
+INTC,314594820096.0,Intel Corporation,7267365246.719999
+ORCL,303010054144.0,Oracle Corporation,3438648483.58
+PM,296214691840.0,Philip Morris International Inc.,975694830.9
+RTX,278106177536.0,RTX Corporation,970280169.69
+CRWD,276653342720.0,"CrowdStrike Holdings, Inc.",2892363689.28
+CAT,269185368064.0,Caterpillar Inc.,1867994261.6790001
+MS,265343418368.0,Morgan Stanley,1054035868.0257001
+AMGN,262287982592.0,Amgen Inc.,1439803872.0
+TMO,260726456320.0,Thermo Fisher Scientific Inc.,1556611033.225
+TXN,259474210816.0,Texas Instruments Incorporated,2135302246.84
+IBM,256827129856.0,International Business Machines Corporation,1470421824.9
+AMAT,256546242560.0,"Applied Materials, Inc.",2439114821.64
+LRCX,247335845888.0,Lam Research Corporation,2308734846.0
+ANET,244771586048.0,"Arista Networks, Inc.",1354297234.68
+LIN,242428379136.0,Linde plc,1138715362.0400002
+WFC,241648959488.0,Wells Fargo & Company,1113062793.5
+NFLX,239686238208.0,"Netflix, Inc.",2307381334.5699997
+GS,236075057152.0,"The Goldman Sachs Group, Inc.",1906422065.97
+DELL,227239460864.0,Dell Technologies Inc.,3043831410.3999996
+DIS,221949935616.0,The Walt Disney Company,1247840004.24
+GILD,216234426368.0,"Gilead Sciences, Inc.",1091521546.43
+GEV,208549658624.0,GE Vernova Inc.,2540784232.54
+AXP,207247425536.0,American Express Company,947403400.0563
+VZ,201572958208.0,Verizon Communications Inc.,1175896286.5185
+MCD,201074540544.0,McDonald's Corporation,1619003585.1599998
+APH,195837116416.0,Amphenol Corporation,1087957369.73
+C,191936692224.0,Citigroup Inc.,1162568897.3370001
+KLAC,190884003840.0,KLA Corporation,1765261419.0
+PEP,187717582848.0,"PepsiCo, Inc.",1333288448.75
+WELL,186604666880.0,Welltower Inc.,732371269.11
+NEE,183147249664.0,"NextEra Energy, Inc.",1069904328.15
+UNP,180343128064.0,Union Pacific Corporation,822964621.32
+DE,180318732288.0,Deere & Company,844032838.9499999
+TMUS,179101810688.0,"T-Mobile US, Inc.",982239656.5200001
+ABT,178771017728.0,Abbott Laboratories,916805820.3199999
+BLK,176255877120.0,"BlackRock, Inc.",721681193.584
+QCOM,175817048064.0,QUALCOMM Incorporated,2240778607.665
+ADI,171330813952.0,"Analog Devices, Inc.",1583157096.0
+PFE,164127293440.0,Pfizer Inc.,944254393.6800001
+COP,162783887360.0,ConocoPhillips,928743432.5600001
+DHR,162512093184.0,Danaher Corporation,930330745.535
+T,154999521280.0,AT&T Inc.,1063038693.955
+SCHW,154727956480.0,The Charles Schwab Corporation,809480455.025
+ACN,152504795136.0,Accenture plc,1574863258.0800002
+TJX,151653695488.0,"The TJX Companies, Inc.",1105066063.06
+BX,150346072064.0,Blackstone Inc.,607597901.9455
+ISRG,145808752640.0,"Intuitive Surgical, Inc.",1015074411.12
+LMT,144149200896.0,Lockheed Martin Corporation,847608383.25
+CB,143621668864.0,Chubb Limited,598098563.14
+CRM,143375515648.0,"Salesforce, Inc.",1646059581.96
+VRTX,138178674688.0,Vertex Pharmaceuticals Incorporated,743091288.6600001
+MRVL,137129639936.0,"Marvell Technology, Inc.",3941905150.44
+SPGI,135842791424.0,S&P Global Inc.,808730851.5
+LOW,134755295232.0,"Lowe's Companies, Inc.",801572763.09
+BA,134604742656.0,The Boeing Company,1439899329.193
+ETN,133041897472.0,Eaton Corporation plc,920873244.2143999
+PGR,132414611456.0,The Progressive Corporation,612669390.8100001
+UBER,131998498816.0,"Uber Technologies, Inc.",1186026429.49
+MO,131636084736.0,"Altria Group, Inc.",632119380.235
+BMY,131373391872.0,Bristol-Myers Squibb Company,760950115.92
+FTNT,130208940032.0,"Fortinet, Inc.",882640224.8249999
+APP,128639115264.0,AppLovin Corporation,1987274254.86
+IBKR,127651774464.0,"Interactive Brokers Group, Inc.",336279094.28000003
+ADP,125928292352.0,"Automatic Data Processing, Inc.",706486331.469
+STX,125631905792.0,Seagate Technology Holdings plc,2776411805.81
+SBUX,125616218112.0,Starbucks Corporation,930252935.22
+PLD,124601384960.0,"Prologis, Inc.",489840961.37
+MCK,123676016640.0,McKesson Corporation,821151759.01
+SYK,119866269696.0,Stryker Corporation,932061168.945
+WDC,119813382144.0,Western Digital Corporation,2662146650.3199997
+PH,119303954432.0,Parker-Hannifin Corporation,605606459.4399999
+NEM,118935658496.0,Newmont Corporation,780802964.5500001
+SNDK,117701763072.0,Sandisk Corporation,9203415309.0
+MDT,115465125888.0,Medtronic plc,1606621827.65
+CME,114087845888.0,CME Group Inc.,621033334.74
+BKNG,111889850368.0,Booking Holdings Inc.,1163870969.3999999
+SO,111454707712.0,The Southern Company,668670795.1800001
+CVS,109958012928.0,CVS Health Corporation,880000075.8199999
+MAR,108823928832.0,"Marriott International, Inc.",652977246.66
+ABNB,107810430976.0,"Airbnb, Inc.",840972991.875
+COF,106074357760.0,Capital One Financial Corporation,733155063.48
+REGN,105463021568.0,"Regeneron Pharmaceuticals, Inc.",856367277.92
+MRNA,103655792640.0,"Moderna, Inc.",3739513001.62
+DUK,102851321856.0,Duke Energy Corporation,581440021.14
+MRSH,102725361664.0,"Marsh & McLennan Companies, Inc.",550952326.53
+MPC,101988769792.0,Marathon Petroleum Corporation,943775936.25
+UPS,101882568704.0,"United Parcel Service, Inc.",626454470.43
+GD,101714911232.0,General Dynamics Corporation,466298213.64000005
+EQIX,99673317376.0,"Equinix, Inc.",633817877.04
+MMM,99281829888.0,3M Company,659267061.4499999
+VLO,99246596096.0,Valero Energy Corporation,1135217114.99
+PWR,98767364096.0,"Quanta Services, Inc.",861749105.36
+ICE,98359083008.0,"Intercontinental Exchange, Inc.",545592256.0
+BNY,98313830400.0,The Bank of New York Mellon Corporation,519226926.265
+PSX,98005680128.0,Phillips 66,788522497.5
+HCA,97861959680.0,"HCA Healthcare, Inc.",647277265.9200001
+WM,97235656704.0,"Waste Management, Inc.",548782268.045
+GLW,97148813312.0,Corning Incorporated,1040728652.12
+CSX,96806060032.0,CSX Corporation,574042725.36
+WAT,95599910912.0,Waters Corporation,440593701.1
+MSI,94219673600.0,"Motorola Solutions, Inc.",585791038.875
+TT,92431843328.0,Trane Technologies plc,599024284.47
+EMR,91459846144.0,Emerson Electric Co.,458136154.3
+WMB,91177271296.0,"The Williams Companies, Inc.",593976488.82
+HWM,90807754752.0,Howmet Aerospace Inc.,834105229.495
+USB,88342642688.0,U.S. Bancorp,423179700.775
+RCL,88225284096.0,Royal Caribbean Cruises Ltd.,794247794.1
+NOW,88129536000.0,"ServiceNow, Inc.",1318813713.9099998
+ECL,88075296768.0,Ecolab Inc.,450429244.53
+CTAS,88011694080.0,Cintas Corporation,452030128.55
+SPG,87857782784.0,"Simon Property Group, Inc.",309865801.3
+SHW,87727874048.0,The Sherwin-Williams Company,684412172.54
+CEG,87705231360.0,Constellation Energy Corporation,943534487.84
+MNST,87667171328.0,Monster Beverage Corporation,458704630.02
+CMCSA,87461281792.0,Comcast Corporation,758542449.63
+KKR,87117979648.0,KKR & Co. Inc.,469987038.63
+AMT,86800302080.0,American Tower Corporation,554868984.67
+JCI,86458777600.0,Johnson Controls International plc,607914624.2
+ADBE,85055766528.0,Adobe Inc.,988396758.5799999
+MCO,84457627648.0,Moody's Corporation,419283832.275
+PNC,84450230272.0,"The PNC Financial Services Group, Inc.",392180261.04
+MDLZ,84184571904.0,"Mondelez International, Inc.",542843471.23
+ELV,83795116032.0,"Elevance Health, Inc.",545310796.8
+TRV,83602735104.0,"The Travelers Companies, Inc.",588756112.875
+NOC,83251929088.0,Northrop Grumman Corporation,550807218.8
+ITW,81966120960.0,Illinois Tool Works Inc.,378461119.53000003
+HLT,81963925504.0,Hilton Worldwide Holdings Inc.,648057132.72
+CDNS,80288784384.0,"Cadence Design Systems, Inc.",695077257.96
+TGT,80280240128.0,Target Corporation,723177809.64
+CVNA,79666479104.0,Carvana Co.,652992069.39
+CL,78371209216.0,Colgate-Palmolive Company,519470315.64000005
+SNPS,78157086720.0,"Synopsys, Inc.",850894129.12
+EOG,77751894016.0,"EOG Resources, Inc.",500059465.24
+FCX,77644390400.0,Freeport-McMoRan Inc.,715134425.88
+WBD,77595885568.0,Warner Bros. Discovery Inc,1218985279.45
+RSG,76353355776.0,"Republic Services, Inc.",366618351.33
+NSC,76004671488.0,Norfolk Southern Corporation,353076040.25
+FDX,75936800768.0,FedEx Corporation,452105016.72
+AJG,75034927104.0,Arthur J. Gallagher & Co.,460657356.9444
+DASH,74983571456.0,"DoorDash, Inc.",828211653.36
+HON,73969926144.0,Honeywell International Inc.,656500819.64
+KMI,73492332544.0,"Kinder Morgan, Inc.",455512559.05
+VRT,73382887424.0,Vertiv Holdings Co,1282305613.05
+INTU,72878252032.0,Intuit Inc.,955655186.63
+ORLY,72673632256.0,"O'Reilly Automotive, Inc.",572668882.11
+CI,72090345472.0,The Cigna Group,483024713.72999996
+SLB,71779319808.0,SLB N.V.,592138477.89
+APO,71719845888.0,"Apollo Global Management, Inc.",424524045.36
+APD,71186178048.0,"Air Products and Chemicals, Inc.",343246752.42
+AON,70998401024.0,Aon plc,560440362.9
+GM,70748495872.0,General Motors Company,628782531.83
+AEP,70529769472.0,"American Electric Power Company, Inc.",492011463.07500005
+URI,70094528512.0,"United Rentals, Inc.",612402072.24
+GWW,69114535936.0,"W.W. Grainger, Inc.",424722197.52
+NXPI,68747452416.0,NXP Semiconductors N.V.,1237944880.75
+COR,68212125696.0,"Cencora, Inc.",474260401.40500003
+KMB,67378483200.0,Kimberly-Clark Corporation,641390659.245
+TRGP,66656612352.0,Targa Resources Corp.,397757982.435
+TDG,66296078336.0,TransDigm Group Incorporated,468430153.48
+DDOG,65987751936.0,"Datadog, Inc.",729222691.26
+MPWR,65904345088.0,"Monolithic Power Systems, Inc.",1225088612.055
+ALL,65836412928.0,The Allstate Corporation,515805200.8
+ROST,65152462848.0,"Ross Stores, Inc.",463570599.9
+DLR,64861339648.0,"Digital Realty Trust, Inc.",399748213.875
+BSX,64776957952.0,Boston Scientific Corporation,826893662.51
+CRH,63945302016.0,CRH plc,513462838.0
+PSA,63107313664.0,Public Storage,319130513.79
+HOOD,62602960896.0,"Robinhood Markets, Inc.",1424838353.7572
+MET,62467145728.0,"MetLife, Inc.",320837952.40000004
+CAH,62295949312.0,"Cardinal Health, Inc.",493904024.64
+FAST,62126379008.0,Fastenal Company,404600894.09999996
+TEL,61972013056.0,TE Connectivity plc,428782109.28
+NDAQ,61700759552.0,"Nasdaq, Inc.",371683523.22
+EW,61700374528.0,Edwards Lifesciences Corporation,437975551.475
+NUE,61237673984.0,Nucor Corporation,379557931.815
+AFL,60930646016.0,Aflac Incorporated,228383912.04
+CMI,60736208896.0,Cummins Inc.,614339227.54
+D,60698857472.0,"Dominion Energy, Inc.",333022730.17
+HPE,60641284096.0,Hewlett Packard Enterprise Company,933769313.28
+PCAR,60042670080.0,PACCAR Inc,421634390.0
+BDX,58959446016.0,"Becton, Dickinson and Company",399075365.03999996
+OKE,57780781056.0,"ONEOK, Inc.",300980891.25
+O,57459150848.0,Realty Income Corporation,474234136.5
+IDXX,56778895360.0,"IDEXX Laboratories, Inc.",416758416.31
+GRMN,56178388992.0,Garmin Ltd.,238492256.22000003
+AME,55283982336.0,"AMETEK, Inc.",361929305.64000005
+TFC,55094513664.0,Truist Financial Corporation,364068287.21
+DAL,54856732672.0,"Delta Air Lines, Inc.",557350775.0799999
+OXY,54379274240.0,Occidental Petroleum Corporation,524612502.71999997
+SRE,53382701056.0,Sempra,325815765.11
+EA,52925640704.0,Electronic Arts Inc,0.0
+LITE,52776804352.0,Lumentum Holdings Inc.,3121033614.3
+HONA,52465602560.0,Honeywell Aerospace Inc.,563141287.28
+XEL,52460400640.0,Xcel Energy Inc.,581849437.1800001
+ETR,52441526272.0,Entergy Corporation,361347594.75
+NKE,51829850112.0,"NIKE, Inc.",1145165859.9150002
+A,51756007424.0,"Agilent Technologies, Inc.",405714325.56
+VMRK,51717799936.0,Vivmark Residential,365503041.75
+HUM,51656409088.0,Humana Inc.,659662004.1
+FANG,50825297920.0,"Diamondback Energy, Inc.",459860802.5
+AZO,50563674112.0,"AutoZone, Inc.",758407587.0
+ADSK,50413998080.0,"Autodesk, Inc.",498556164.75
+WAB,50271916032.0,Westinghouse Air Brake Technologies Corporation,282745252.65999997
+KDP,50202083328.0,Keurig Dr Pepper Inc.,580487749.595
+FERG,50187911168.0,Ferguson Enterprises Inc.,363808073.31
+LHX,50087067648.0,"L3Harris Technologies, Inc.",442888969.71
+DVN,49668751360.0,Devon Energy Corporation,511549666.5
+KEYS,49490173952.0,"Keysight Technologies, Inc.",411734628.23
+CMG,49005133824.0,"Chipotle Mexican Grill, Inc.",696934537.0
+COHR,48881201152.0,Coherent Corp.,2090574507.96
+ROP,48761577472.0,"Roper Technologies, Inc.",451899824.64
+BKR,48462229504.0,Baker Hughes Company,407688083.2
+VTR,47926956032.0,"Ventas, Inc.",340058442.06
+PYPL,47530270720.0,"PayPal Holdings, Inc.",630605140.64
+EXC,47514902528.0,Exelon Corporation,373882772.3307
+MSCI,47128870912.0,MSCI Inc.,393721809.69
+F,47119966208.0,Ford Motor Company,550294711.0
+EBAY,46964219904.0,eBay Inc.,494456638.92
+XYZ,46118981632.0,"Block, Inc.",417749010.87
+CARR,46050144256.0,Carrier Global Corporation,377821730.39
+ARES,45856432128.0,Ares Management Corporation,304424643.59999996
+LYV,45304410112.0,"Live Nation Entertainment, Inc.",455463629.895
+YUM,45201584128.0,"Yum! Brands, Inc.",389264824.5
+ED,45032042496.0,"Consolidated Edison, Inc.",308257377.84
+FITB,44712390656.0,Fifth Third Bancorp,328858330.23999995
+BIIB,44561883136.0,Biogen Inc.,378686515.5
+STT,44371849216.0,State Street Corporation,318402587.62
+VEEV,44194635776.0,Veeva Systems Inc.,412402434.88
+ROK,44104876032.0,"Rockwell Automation, Inc.",368082467.34
+VST,43795488768.0,Vistra Corp.,808278816.4
+IQV,43446222848.0,IQVIA Holdings Inc.,393677624.48
+AMP,43347603456.0,"Ameriprise Financial, Inc.",298252575.4752
+TTWO,43059101696.0,"Take-Two Interactive Software, Inc.",819328080.0
+EL,41555681280.0,The Estée Lauder Companies Inc.,385285457.15999997
+AIG,41552875520.0,"American International Group, Inc.",340715405.8
+FIX,41269370880.0,"Comfort Systems USA, Inc.",634441962.0
+PAYX,41252798464.0,"Paychex, Inc.",343618609.565
+WDAY,41138302976.0,"Workday, Inc.",406009266.34999996
+SYY,41030766592.0,Sysco Corporation,328011505.84999996
+KR,40862466048.0,The Kroger Co.,500842883.99
+PRU,40786132992.0,"Prudential Financial, Inc.",201600132.91
+DHI,40093847552.0,"D.R. Horton, Inc.",455105928.06000006
+MLM,39659225088.0,"Martin Marietta Materials, Inc.",488440058.5
+CIEN,39448293376.0,Ciena Corporation,833368027.66
+WEC,39184629760.0,"WEC Energy Group, Inc.",349438229.035
+TKO,39173869568.0,"TKO Group Holdings, Inc.",235830818.35000002
+CCL,39148326912.0,Carnival Corporation Ltd.,602118842.535
+CBRE,39050592256.0,"CBRE Group, Inc.",310679142.5
+FOXA,38981054464.0,Fox Corporation,440051314.56
+CBOE,38703906816.0,"Cboe Global Markets, Inc.",441777804.6
+PEG,38016786432.0,Public Service Enterprise Group Incorporated,270217701.24
+GEHC,37843935232.0,GE HealthCare Technologies Inc.,315650862.90000004
+ODFL,37476593664.0,"Old Dominion Freight Line, Inc.",353526678.81
+VMC,37402132480.0,Vulcan Materials Company,356997368.34000003
+TER,37126467584.0,"Teradyne, Inc.",813330694.0
+KVUE,37109346304.0,Kenvue Inc,438275756.15999997
+CCI,36348858368.0,Crown Castle Inc.,381079053.31
+HSY,35939315712.0,The Hershey Company,322290325.94
+HIG,35904258048.0,"The Hartford Insurance Group, Inc.",238830313.46999997
+EXR,35101880320.0,Extra Space Storage Inc.,227360052.24
+UAL,35023613952.0,"United Airlines Holdings, Inc.",515110442.0
+MCHP,34335068160.0,Microchip Technology Incorporated,805847434.38
+ACGL,34170427392.0,Arch Capital Group Ltd.,289418311.21500003
+MTD,33883402240.0,Mettler-Toledo International Inc.,331607690.31
+IR,33763018752.0,Ingersoll Rand Inc.,397812327.36
+NTAP,33640398848.0,"NetApp, Inc.",396207158.88
+RMD,33539678208.0,ResMed Inc.,301569622.59999996
+ZTS,32921767936.0,Zoetis Inc.,364940732.27500004
+STLD,32860772352.0,"Steel Dynamics, Inc.",229229311.62
+WTW,32845576192.0,Willis Towers Watson Public Limited Company,199193665.0
+CNC,32332890112.0,Centene Corporation,337270897.74
+PCG,32034340864.0,PG&E Corporation,475410961.125
+ILMN,31649185792.0,"Illumina, Inc.",593254325.36
+EQT,31571480576.0,EQT Corporation,409526904.08
+ADM,31543924736.0,Archer-Daniels-Midland Company,234089361.0
+AEE,31521026048.0,Ameren Corporation,219047842.01999998
+AWK,31298256896.0,"American Water Works Company, Inc.",314218500.255
+IRM,31230851072.0,Iron Mountain Incorporated,166695207.98
+TDY,31016343552.0,Teledyne Technologies Incorporated,219496799.385
+LH,30942883840.0,Labcorp Holdings Inc.,288843438.6
+RJF,30832799744.0,"Raymond James Financial, Inc.",198305675.07999998
+EXPE,30512723968.0,"Expedia Group, Inc.",508193039.77
+NTRS,30431414272.0,Northern Trust Corporation,186271004.48000002
+VRSN,30203783168.0,"VeriSign, Inc.",330810564.0
+OTIS,30178922496.0,Otis Worldwide Corporation,351185758.96
+KHC,30063337472.0,The Kraft Heinz Company,434574426.21
+DG,29866850304.0,Dollar General Corporation,323585100.79999995
+AXON,29738412032.0,"Axon Enterprise, Inc.",486538985.1
+CPAY,29735706624.0,"Corpay, Inc.",232580301.825
+DGX,29664993280.0,Quest Diagnostics Incorporated,283971492.95
+MTB,29587654656.0,M&T Bank Corporation,199488643.56
+CTSH,29580003328.0,Cognizant Technology Solutions Corporation,413681341.32
+ATO,29405597696.0,Atmos Energy Corporation,191655106.72
+EME,29390858240.0,"EMCOR Group, Inc.",287612443.29999995
+VLTO,29271844864.0,Veralto Corporation,236207587.8
+CINF,28881430528.0,Cincinnati Financial Corporation,123433009.8
+ULTA,28815970304.0,"Ulta Beauty, Inc.",321364919.3
+HPQ,28704006144.0,HP Inc.,462472266.17999995
+DTE,28678629376.0,DTE Energy Company,211128254.13000003
+HBAN,28658806784.0,Huntington Bancshares Incorporated,346412268.18
+FISV,28602884096.0,"Fiserv, Inc.",390839339.52
+WRB,28584425472.0,W. R. Berkley Corporation,199042472.01999998
+DLTR,28272783360.0,"Dollar Tree, Inc.",379329642.87
+DOV,28017405952.0,Dover Corporation,258070879.17000002
+CNP,27695110144.0,"CenterPoint Energy, Inc.",310085603.26
+FE,27684200448.0,FirstEnergy Corp.,218715708.21
+PPG,27652261888.0,"PPG Industries, Inc.",226460634.4
+DRI,27536232448.0,"Darden Restaurants, Inc.",267694246.875
+FLEX,27469410304.0,Flex Ltd.,375587500.9
+ES,27180851200.0,Eversource Energy,211076009.76
+VICI,27119847424.0,VICI Properties Inc.,246329029.0538
+CHTR,26907867136.0,"Charter Communications, Inc.",467841476.96
+PPL,26888153088.0,PPL Corporation,266110856.64
+CHD,26860447744.0,"Church & Dwight Co., Inc.",228965031.0
+DXCM,26811441152.0,"DexCom, Inc.",324431518.32
+EXPD,26753024000.0,"Expeditors International of Washington, Inc.",267976611.81
+CASY,26563272704.0,"Casey's General Stores, Inc.",401271771.0
+AVB,26283393024.0,AvalonBay Communities Inc,633289720.2
+ECHO,26278236160.0,EchoStar Corporation,369373679.84000003
+HAL,26248855552.0,Halliburton Company,313177228.32
+CPRT,26184073216.0,"Copart, Inc.",322553368.135
+ON,26132666368.0,ON Semiconductor Corporation,748503057.89
+VRSK,25892046848.0,"Verisk Analytics, Inc.",254333652.54000002
+FOX,25864861696.0,Fox Corporation,64028259.12
+OMC,25565806592.0,Omnicom Group Inc.,267907040.0
+JBL,25466615808.0,Jabil Inc.,322489272.28000003
+WST,25410256896.0,"West Pharmaceutical Services, Inc.",254004306.57
+STE,25275987968.0,STERIS plc,198725428.33
+TPR,25213067264.0,"Tapestry, Inc.",363769374.90000004
+BRO,25208580096.0,"Brown & Brown, Inc.",188233304.0
+GPN,24972357632.0,Global Payments Inc.,279855072.09
+EIX,24822624256.0,Edison International,272985676.8
+STZ,24813348864.0,"Constellation Brands, Inc.",350649515.7
+CFG,24738795520.0,"Citizens Financial Group, Inc.",256297069.71
+INCY,24651501568.0,Incyte Corporation,205811700.98
+EQR,24609972224.0,Equity Residential,213301064.88
+COIN,24260272128.0,"Coinbase Global, Inc.",841845218.8299999
+Q,24085977088.0,"Qnity Electronics, Inc.",219306752.28
+PHM,23603603456.0,"PulteGroup, Inc.",251666625.84
+RL,23581286400.0,Ralph Lauren Corporation,240694930.735
+VTRS,23450732544.0,Viatris Inc.,191303689.73499998
+HUBB,23429169152.0,Hubbell Incorporated,260687290.0
+PFG,23304069120.0,"Principal Financial Group, Inc.",138051642.19
+XYL,23067619328.0,Xylem Inc.,297007991.51
+LUV,23006416896.0,Southwest Airlines Co.,277258856.2
+CDW,22948040704.0,CDW Corporation,281902982.2784
+LVS,22740932608.0,Las Vegas Sands Corp.,228850388.91000003
+WSM,22466953216.0,"Williams-Sonoma, Inc.",239251410.495
+FFIV,22424563712.0,"F5, Inc.",324418757.355
+RF,22324684800.0,Regions Financial Corporation,277961123.2
+CMS,22323871744.0,CMS Energy Corporation,276425323.42
+TROW,22271227904.0,"T. Rowe Price Group, Inc.",204896901.60000002
+BBY,22157871104.0,"Best Buy Co., Inc.",333465391.515
+JBHT,22116608000.0,"J.B. Hunt Transport Services, Inc.",238468796.57999998
+SW,22051115008.0,Smurfit Westrock Plc,199797790.56
+L,22047606784.0,Loews Corporation,97590894.10000001
+TSN,21932791808.0,"Tyson Foods, Inc.",242348845.5
+PKG,21919070208.0,Packaging Corporation of America,167704207.38
+PTC,21438812160.0,PTC Inc.,512169723.84
+IFF,21423478784.0,International Flavors & Fragrances Inc.,186462362.52
+DD,21399996416.0,"DuPont de Nemours, Inc.",186472822.15
+NI,21376432128.0,NiSource Inc.,251123240.22
+DOW,21220599808.0,Dow Inc.,250585558.08
+AMCR,20921610240.0,Amcor plc,155188649.39999998
+NRG,20919171072.0,"NRG Energy, Inc.",339994695.15000004
+EFX,20901023744.0,Equifax Inc.,309564265.255
+EVRG,20633360384.0,"Evergy, Inc.",197584360.67999998
+ZBH,20573790208.0,"Zimmer Biomet Holdings, Inc.",248092635.20999998
+SYF,20471754752.0,Synchrony Financial,248733929.73999998
+BR,20443953152.0,"Broadridge Financial Solutions, Inc.",183949817.25
+FTV,20341020672.0,Fortive Corporation,172790172.6
+KEY,20248412160.0,KeyCorp,305226154.35
+EXE,19599040512.0,Expand Energy Corporation,277281238.04
+FDXF,19454212096.0,"FedEx Freight Holding Company, Inc.",199222870.68
+SWKS,19380203520.0,"Skyworks Solutions, Inc.",502549440.64
+TSCO,19265013760.0,Tractor Supply Company,440256848.5
+TPL,19258419200.0,Texas Pacific Land Corporation,125240483.13
+ESS,19093876736.0,"Essex Property Trust, Inc.",151305824.99499997
+LNT,19073456128.0,Alliant Energy Corporation,208829037.64000002
+GEN,19061960704.0,Gen Digital Inc.,314518642.20000005
+LEN,18948755456.0,Lennar Corporation,371675892.6
+RDDT,18877808640.0,"Reddit, Inc.",542016687.905
+NDSN,18687244288.0,Nordson Corporation,113922592.08
+SBAC,18663370752.0,SBA Communications Corporation,190469231.52
+SNA,18635268096.0,Snap-on Incorporated,139215635.2
+J,17998292992.0,Jacobs Solutions Inc.,140945053.585
+GIS,17925386240.0,"General Mills, Inc.",322358497.65
+HST,17916014592.0,"Host Hotels & Resorts, Inc.",217133152.775
+LYB,17799348224.0,LyondellBasell Industries N.V.,216327643.155
+ROL,17716359168.0,"Rollins, Inc.",256436114.10000002
+CF,17581983744.0,"CF Industries Holdings, Inc.",272363280.14
+BG,17554124800.0,Bunge Global SA,163652345.76
+BEN,17532624896.0,Franklin Templeton Inc.,132061547.2
+RVTY,17449138176.0,"Revvity, Inc.",283075398.90000004
+BALL,17410899968.0,Ball Corporation,146865155.58
+IEX,17328984064.0,IDEX Corporation,171486237.35999998
+CRL,17312579584.0,"Charles River Laboratories International, Inc.",375635300.1
+GPC,17279959040.0,Genuine Parts Company,121906436.04
+IP,17272987648.0,International Paper Company,196749074.28
+LDOS,17097555968.0,"Leidos Holdings, Inc.",159463230.6
+CHRW,17054434304.0,"C.H. Robinson Worldwide, Inc.",282832942.145
+TYL,16974930944.0,"Tyler Technologies, Inc.",309487952.12
+MAS,16919343104.0,Masco Corporation,195925811.28
+KIM,16799070208.0,Kimco Realty Corporation,161822433.07999998
+SWK,16209375232.0,"Stanley Black & Decker, Inc.",192512859.11
+SMCI,16170848256.0,"Super Micro Computer, Inc.",987311330.61
+ALLE,16169056256.0,Allegion plc,198495763.515
+INVH,16081052672.0,Invitation Homes Inc.,162475764.805
+FSLR,16030813184.0,"First Solar, Inc.",411172991.25
+AKAM,15823381504.0,"Akamai Technologies, Inc.",670576812.5699999
+NWS,15712807936.0,News Corporation,33359645.459999997
+HAS,15604469760.0,"Hasbro, Inc.",242158110.63
+ZBRA,15495305216.0,Zebra Technologies Corporation,194085144.25
+AIZ,15434468352.0,"Assurant, Inc.",123547843.84
+EG,15362656256.0,"Everest Group, Ltd.",177514327.025
+APA,15164420096.0,APA Corporation,254053983.135
+NVR,15060143104.0,"NVR, Inc.",251102181.68
+DOC,15039478784.0,"Healthpeak Properties, Inc.",124324842.63
+SOLV,14756506624.0,Solventum Corporation,91805108.35000001
+WY,14644593664.0,Weyerhaeuser Company,181096549.83999997
+SJM,14575330304.0,The J. M. Smucker Company,177194254.16
+ERIE,14463377408.0,Erie Indemnity Company,52898643.6
+REG,14173684736.0,Regency Centers Corporation,131764602.9
+TXT,14117793792.0,Textron Inc.,172260613.08
+AVY,14076843008.0,Avery Dennison Corporation,128309157.6
+MAA,14063858688.0,"Mid-America Apartment Communities, Inc.",150948719.64000002
+NWSA,14010722304.0,News Corporation,106750759.65
+BF-B,13889821696.0,Brown-Forman Corporation,79525767.78
+FICO,13865317376.0,Fair Isaac Corporation,550551149.26
+BAX,13766635520.0,Baxter International Inc.,177686465.52
+CLX,13742960640.0,The Clorox Company,344225625.76
+UDR,13579409408.0,"UDR, Inc.",160955589.75
+FIS,13464083456.0,"Fidelity National Information Services, Inc.",203479579.96
+CSGP,13387776000.0,"CoStar Group, Inc.",197417280.775
+GNRC,13368673280.0,Generac Holdings Inc.,295227048.29
+MKC,13297166336.0,"McCormick & Company, Incorporated",215648914.32
+IVZ,12836442112.0,Invesco Ltd.,150052544.73
+PNW,12718855168.0,Pinnacle West Capital Corporation,158195685.78
+LII,12555606016.0,Lennox International Inc.,245612643.51250002
+TRMB,12488012800.0,Trimble Inc.,130338628.2
+HII,12374684672.0,"Huntington Ingalls Industries, Inc.",159190913.86999997
+JKHY,12128233472.0,"Jack Henry & Associates, Inc.",157602888.945
+GDDY,12063195136.0,GoDaddy Inc.,193185660.5
+IT,11943192576.0,"Gartner, Inc.",198429578.46
+LULU,11864055808.0,lululemon athletica inc.,417224226.66
+DPZ,11790932992.0,"Domino's Pizza, Inc.",270353712.96
+FDS,11677644800.0,FactSet Research Systems Inc.,238295994.00750002
+PAYC,11575967744.0,"Paycom Software, Inc.",206800927.94000003
+GL,11559630848.0,Globe Life Inc.,82225669.67999999
+TECH,11466051584.0,Bio-Techne Corporation,230594095.44
+PNR,11436863488.0,Pentair plc,203916477.54000002
+COO,11404563456.0,"The Cooper Companies, Inc.",243920903.925
+SOLS,11397799936.0,"Solstice Advanced Materials, Inc.",158995182.5
+BXP,11333426176.0,"BXP, Inc.",87051436.3
+MOH,11171061760.0,"Molina Healthcare, Inc.",174752202.9
+HRL,11057136640.0,Hormel Foods Corporation,111245281.14
+PSKY,10992190464.0,Paramount Skydance Corp,204759857.5
+ALGN,10896241664.0,"Align Technology, Inc.",158747974.05
+AES,10732012544.0,The AES Corporation,181865033.6
+DECK,10731791360.0,Deckers Outdoor Corporation,298637840.40000004
+DVA,10403659776.0,DaVita Inc.,124854505.60000001
+BWA,10287704064.0,BorgWarner Inc.,139078128.17
+UHS,10214801408.0,"Universal Health Services, Inc.",127646141.76
+QRVO,10071849984.0,"Qorvo, Inc.",167296041.08
+ALB,9970652160.0,Albemarle Corporation,208247403.42
+CPT,9936919552.0,Camden Property Trust,101719047.3
+BIO,9923765248.0,"Bio-Rad Laboratories, Inc.",93266539.48
+FRT,9760014336.0,Federal Realty Investment Trust,107559236.61
+MTCH,9635872768.0,"Match Group, Inc.",154092973.65
+HSIC,9343822848.0,"Henry Schein, Inc.",123531381.23
+PODD,9169810432.0,Insulet Corporation,207059607.03
+AOS,9024890880.0,A. O. Smith Corporation,104908168.17
+MHK,8788616192.0,"Mohawk Industries, Inc.",179101131.84
+ZION,8637330432.0,"Zions Bancorporation, National Association",92800698.80000001
+NCLH,8576968704.0,Norwegian Cruise Line Holdings Ltd.,374198501.02500004
+EPAM,8515794432.0,"EPAM Systems, Inc.",196316625.70000002
+WYNN,8474352128.0,"Wynn Resorts, Limited",187510218.63000003
+MGM,8294950400.0,MGM Resorts International,166649958.05999997
+AAL,8130460672.0,American Airlines Group Inc.,787197822.1712
+POOL,7807421952.0,Pool Corporation,168334474.88
+OCLCF,7698844160.0,Oracle Corporation Japan,
+VFC,7697612288.0,V.F. Corporation,192576466.7
+LNC,7696900096.0,Lincoln National Corporation,80088309.26
+APTV,7657930240.0,Aptiv PLC,131180745.53999999
+TAP,7269568512.0,Molson Coors Beverage Company,157715425.22
+LW,7207984128.0,"Lamb Weston Holdings, Inc.",110681119.10499999
+VNO,7195318272.0,Vornado Realty Trust,52522920.54
+TTD,7105139200.0,"The Trade Desk, Inc.",317495889.35
+KMX,7009844736.0,"CarMax, Inc.",137176270.035
+CPB,7000065536.0,The Campbell's Company,162506632.785
+CAG,6977369088.0,"Conagra Brands, Inc.",178651816.205
+EMN,6961348096.0,Eastman Chemical Company,82678451.37
+ARE,6909823488.0,"Alexandria Real Estate Equities, Inc.",91688845.64999999
+ETSY,6861988352.0,"Etsy, Inc.",262036593.2
+MOS,6809496064.0,The Mosaic Company,201764983.14000002
+TFX,6668445696.0,Teleflex Incorporated,138292550.715
+BLDR,6343392768.0,"Builders FirstSource, Inc.",166626419.4
+AMTM,6274882560.0,"Amentum Holdings, Inc.",56094843.199999996
+CZR,5982757376.0,"Caesars Entertainment, Inc.",143567525.925
+MKTX,5836582912.0,MarketAxess Holdings Inc.,129865959.64
+CTVA,5462039040.0,"Corteva, Inc.",251055206.44500002
+CE,5202280448.0,Celanese Corporation,79638399.0
+LKQ,4839732736.0,LKQ Corporation,81322306.325
+ALK,4143405056.0,"Alaska Air Group, Inc.",125793645.12
+LUMN,3995290368.0,"Lumen Technologies, Inc.",58994960.75
+RHI,3840184320.0,Robert Half Inc.,69553337.84
+OGN,3662257920.0,Organon & Co.,36886547.025
+BBWI,3541062912.0,"Bath & Body Works, Inc.",121721557.3
+ENPH,2897682688.0,"Enphase Energy, Inc.",133676307.89999999
+NWL,2777519872.0,Newell Brands Inc.,40194808.96
+AAP,2583308032.0,"Advance Auto Parts, Inc.",71452374.63000001
+DXC,2450995200.0,DXC Technology Company,58348062.21
+XRAY,1602072448.0,DENTSPLY SIRONA Inc.,40322183.05500001
+WHR,1578338432.0,Whirlpool Corporation,89472664.75
+SEDG,1308870400.0,"SolarEdge Technologies, Inc.",67020501.38
+DPUKY,1097734528.0,Domino's Pizza Group plc,
+FMC,621455808.0,FMC Corporation,25933894.060000002
+UHT,527559904.0,Universal Health Realty Income Trust,
+BALY,463708896.0,Bally's Corporation,
+SBNY,59825336.0,Signature Bank,87961.45
+FXBY,12896819.0,Foxby Corp,
+PARA,1987302.0,"Parabolic Technologies, Inc.",1886252.4417
+FRCB,55865.0,First Republic Bank,
+ABC,,ABC,0.0
+ABMD,,ABMD,0.0
+ANSS,,Leverage Shares 1X Short Anthropic Daily ETF,17341754.55
+ATVI,,ATVI,0.0
+CDAY,,CDAY,0.0
+CMA,,CMA,0.0
+CTLT,,CTLT,0.0
+CTRA,,CTRA,0.0
+DAY,,DAY,0.0
+DFS,,DFS,0.0
+DISH,,DISH,0.0
+FBHS,,FBHS,0.0
+FLT,,FLT,0.0
+FRC,,FRC,0.0
+HES,,HES,0.0
+HOLX,,HOLX,0.0
+IPG,,IPG,0.0
+JNPR,,JNPR,0.0
+K,,K,0.0
+MRO,,MRO,0.0
+PEAK,,PEAK,0.0
+PKI,,PKI,0.0
+PXD,,PXD,0.0
+RE,,RE,0.0
+SATS,,"Strive, Inc.",22356274.71
+SEE,,SEE,0.0
+SIVB,,SIVB,0.0
+WBA,,WBA,0.0
+WRK,,WRK,0.0

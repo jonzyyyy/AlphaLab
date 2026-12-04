@@ -7,23 +7,26 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from alphalab.backtest import BacktestResult, run_backtest
+from alphalab.backtest import BacktestResult, run_backtest, universe_tickers
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
     load_eps_history,
+    load_market_caps,
+    load_membership,
     load_prices,
-    load_universe,
+    members_between,
     train_test_split_index,
 )
 from alphalab.factors import Momentum, Value
 from alphalab.metrics import metrics_table
+from alphalab.universe import PointInTimeUniverse
 
 logger = logging.getLogger(__name__)
 
 
 def run_pipeline(settings: Settings = Settings()) -> dict:
-    """Run universe -> prices -> factors -> backtest -> benchmark comparison.
+    """Run membership -> prices -> universe -> factors -> backtest -> benchmark.
 
     Returns a dict with the backtest result, benchmark returns, the metrics
     comparison table, and the intermediate data for inspection.
@@ -31,10 +34,15 @@ def run_pipeline(settings: Settings = Settings()) -> dict:
     end = date.today()
     start = end - timedelta(days=settings.data_years * 365)
 
-    universe = load_universe(refresh=settings.refresh)
-    tickers = universe["Ticker"].head(settings.universe_size).tolist()
+    # Everyone who was in the index at any point in the window, including
+    # companies that have since left it, so the universe can be rebuilt as
+    # it stood on each rebalance date.
+    membership = load_membership(refresh=settings.refresh)
+    candidates = members_between(membership, start, end)
+    market_caps = load_market_caps(candidates, refresh=settings.refresh)
 
-    prices = load_prices(tickers, start, end, refresh=settings.refresh)
+    prices = load_prices(list(market_caps.index), start, end, refresh=settings.refresh)
+    universe = PointInTimeUniverse(membership, market_caps, prices, settings.universe_size)
     train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
     logger.info(
         "Train %s to %s, test %s to %s",
@@ -42,11 +50,17 @@ def run_pipeline(settings: Settings = Settings()) -> dict:
         test_index[0].date(), test_index[-1].date(),
     )
 
-    eps = load_eps_history(list(prices.columns), refresh=settings.refresh)
+    needed = universe_tickers(universe, prices.index, test_index, settings.rebalance_freq)
+    eps = load_eps_history(needed, refresh=settings.refresh)
     factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 
     result: BacktestResult = run_backtest(
-        prices, factors, settings.top_n_stocks, test_index, settings.rebalance_freq
+        prices,
+        factors,
+        settings.top_n_stocks,
+        test_index,
+        settings.rebalance_freq,
+        universe=universe,
     )
 
     benchmark_prices = load_benchmark(
@@ -65,6 +79,8 @@ def run_pipeline(settings: Settings = Settings()) -> dict:
 
     return {
         "settings": settings,
+        "membership": membership,
+        "market_caps": market_caps,
         "universe": universe,
         "prices": prices,
         "train_index": train_index,

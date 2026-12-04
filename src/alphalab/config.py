@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "data"
 PRICE_CACHE_DIR = DATA_DIR / "cache"
 MARKET_CAP_CACHE = DATA_DIR / "sp500_market_caps.csv"
+MEMBERSHIP_CACHE = DATA_DIR / "sp500_membership.csv"
 EPS_HISTORY_CACHE = DATA_DIR / "eps_history.csv"
 
 
@@ -24,7 +25,7 @@ class Settings:
     data_years: int = 4  # how far back to pull price history, from today
     split_ratio: float = 0.7  # fraction of the date range used as train vs. test
     top_n_stocks: int = 5  # portfolio size: how many stocks are held at once
-    universe_size: int = 100  # candidate pool size: top N S&P 500 names by market cap
+    universe_size: int = 100  # candidate pool: top N S&P 500 members by market cap at each rebalance
     benchmark_ticker: str = "SPY"  # what the strategy's test-period return is compared against
     starting_amount: float = 10_000.0  # notional portfolio value for the growth chart
     rebalance_freq: str = "QS"  # pandas offset alias for rebalance cadence ("QS" = quarter start)
