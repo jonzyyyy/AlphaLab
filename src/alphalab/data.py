@@ -13,7 +13,9 @@ from __future__ import annotations
 import hashlib
 import logging
 import urllib.request
+from collections.abc import Callable
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 import yfinance as yf
@@ -24,6 +26,7 @@ from alphalab.config import (
     MARKET_CAP_CACHE,
     MEMBERSHIP_CACHE,
     PRICE_CACHE_DIR,
+    SHARES_HISTORY_CACHE,
 )
 
 logger = logging.getLogger(__name__)
@@ -122,46 +125,89 @@ def load_market_caps(tickers: list[str], refresh: bool = False) -> pd.Series:
     )
 
 
-def load_eps_history(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
-    """Return point-in-time trailing-12-month EPS from SEC filings.
+def _load_edgar_history(
+    cache_file: Path,
+    tickers: list[str],
+    refresh: bool,
+    fetch: Callable[[list[str], str], pd.DataFrame],
+    date_columns: list[str],
+    what: str,
+) -> pd.DataFrame:
+    """Shared cache logic for per-filing EDGAR data (EPS, share counts).
 
-    Columns: Ticker, PeriodEnd, Filed, TTM_EPS — one row per filing, so the
-    Value factor can use only the EPS that had been filed before each
-    rebalance date. Read from a committed CSV snapshot; tickers missing from
-    it (or all of them, with refresh=True) are fetched from SEC EDGAR, which
-    needs the SEC_USER_AGENT environment variable (see `alphalab.edgar`).
+    Read from a committed CSV snapshot; tickers missing from it (or all of
+    them, with refresh=True) are fetched from SEC EDGAR, which needs the
+    SEC_USER_AGENT environment variable (see `alphalab.edgar`).
     """
-    columns = ["Ticker", "PeriodEnd", "Filed", "TTM_EPS"]
-    if EPS_HISTORY_CACHE.exists():
-        cached = pd.read_csv(EPS_HISTORY_CACHE, parse_dates=["PeriodEnd", "Filed"])
+    if cache_file.exists():
+        cached = pd.read_csv(cache_file, parse_dates=date_columns)
     else:
-        cached = pd.DataFrame(columns=columns)
+        cached = pd.DataFrame(columns=["Ticker"])
 
     missing = tickers if refresh else sorted(set(tickers) - set(cached["Ticker"]))
     if missing:
         agent = edgar.user_agent()
         if agent is None:
             message = (
-                f"{len(missing)} tickers need EPS from SEC EDGAR, which requires the "
+                f"{len(missing)} tickers need {what} from SEC EDGAR, which requires the "
                 f"{edgar.USER_AGENT_ENV} environment variable, e.g. "
                 f'export {edgar.USER_AGENT_ENV}="Your Name you@example.com"'
             )
             if refresh and not (set(tickers) - set(cached["Ticker"])):
-                logger.warning("%s. Using the cached EPS history instead.", message)
+                logger.warning("%s. Using the cached %s instead.", message, what)
                 missing = []
             else:
                 raise RuntimeError(message)
     if missing:
-        logger.info("Fetching EPS history from SEC EDGAR for %d tickers", len(missing))
-        fetched = edgar.fetch_ttm_history(missing, agent)
+        logger.info("Fetching %s from SEC EDGAR for %d tickers", what, len(missing))
+        fetched = fetch(missing, agent)
         parts = [f for f in (cached[~cached["Ticker"].isin(missing)], fetched) if not f.empty]
-        cached = (
-            pd.concat(parts, ignore_index=True) if parts else fetched
-        ).sort_values(["Ticker", "PeriodEnd"])
-        EPS_HISTORY_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        cached.to_csv(EPS_HISTORY_CACHE, index=False, date_format="%Y-%m-%d")
+        merged = pd.concat(parts, ignore_index=True) if parts else fetched
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        merged.sort_values(["Ticker", date_columns[0]]).to_csv(
+            cache_file, index=False, date_format="%Y-%m-%d"
+        )
+        # Re-read so dtypes match the no-fetch path exactly.
+        cached = pd.read_csv(cache_file, parse_dates=date_columns)
 
     return cached[cached["Ticker"].isin(tickers)].reset_index(drop=True)
+
+
+def load_eps_history(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
+    """Return point-in-time trailing-12-month EPS from SEC filings.
+
+    Columns: Ticker, PeriodEnd, Filed, TTM_EPS — one row per filing, so the
+    Value factor can use only the EPS that had been filed before each
+    rebalance date.
+    """
+    return _load_edgar_history(
+        EPS_HISTORY_CACHE, tickers, refresh, edgar.fetch_ttm_history,
+        ["PeriodEnd", "Filed"], "EPS history",
+    )
+
+
+def load_shares_history(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
+    """Return shares outstanding as reported on each SEC filing's cover page.
+
+    Columns: Ticker, AsOf, Filed, Shares (as reported, not split-adjusted).
+    Multi-class companies have no rows; their market cap is estimated instead.
+    """
+    return _load_edgar_history(
+        SHARES_HISTORY_CACHE, tickers, refresh, edgar.fetch_shares,
+        ["AsOf", "Filed"], "share counts",
+    )
+
+
+def _price_cache_file(kind: str, tickers: list[str], start: date, end: date) -> Path:
+    key = hashlib.sha1(",".join(sorted(tickers)).encode()).hexdigest()[:8]
+    return PRICE_CACHE_DIR / f"{kind}_{start:%Y%m%d}_{end:%Y%m%d}_{len(tickers)}t_{key}.parquet"
+
+
+def _download(tickers: list[str], start: date, end: date, **kwargs) -> pd.DataFrame:
+    raw = yf.download(tickers, start=start, end=end, progress=False, group_by="column", **kwargs)
+    if not isinstance(raw.columns, pd.MultiIndex):  # single ticker on old yfinance
+        raw.columns = pd.MultiIndex.from_product([raw.columns, tickers[:1]])
+    return raw
 
 
 def load_prices(
@@ -169,28 +215,15 @@ def load_prices(
 ) -> pd.DataFrame:
     """Return daily close prices (auto-adjusted) as a DataFrame of date x ticker.
 
-    Downloads happen in one batch request and are cached to parquet keyed by
-    the ticker set and date range, so repeat runs are fully offline.
+    Adjusted for splits *and* dividends, so day-to-day changes are total
+    returns. Downloads happen in one batch request and are cached to parquet
+    keyed by the ticker set and date range, so repeat runs are fully offline.
     """
-    key = hashlib.sha1(",".join(sorted(tickers)).encode()).hexdigest()[:8]
-    cache_file = (
-        PRICE_CACHE_DIR
-        / f"prices_{start:%Y%m%d}_{end:%Y%m%d}_{len(tickers)}t_{key}.parquet"
-    )
+    cache_file = _price_cache_file("prices", tickers, start, end)
     if not refresh and cache_file.exists():
         return pd.read_parquet(cache_file)
 
-    raw = yf.download(
-        tickers,
-        start=start,
-        end=end,
-        auto_adjust=True,
-        progress=False,
-        group_by="column",
-    )
-    close = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]]
-    if not isinstance(raw.columns, pd.MultiIndex):
-        close = close.rename(columns={"Close": tickers[0]})
+    close = _download(tickers, start, end, auto_adjust=True)["Close"]
     close = close.dropna(axis=1, how="all").sort_index()
     if close.empty:
         raise RuntimeError(
@@ -200,6 +233,31 @@ def load_prices(
     PRICE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     close.to_parquet(cache_file)
     return close
+
+
+def load_closes_and_splits(
+    tickers: list[str], start: date, end: date, refresh: bool = False
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Closes adjusted for splits only (not dividends), plus split events.
+
+    These are what market cap needs: close x shares outstanding. Dividend-
+    adjusted prices would understate past market caps by the dividends paid
+    since. Split events (date x ticker, ratio, 0 = none) are used to put
+    reported share counts on the same basis as the split-adjusted closes.
+    """
+    close_file = _price_cache_file("closes", tickers, start, end)
+    splits_file = _price_cache_file("splits", tickers, start, end)
+    if not refresh and close_file.exists() and splits_file.exists():
+        return pd.read_parquet(close_file), pd.read_parquet(splits_file)
+
+    raw = _download(tickers, start, end, auto_adjust=False, actions=True)
+    close = raw["Close"].dropna(axis=1, how="all").sort_index()
+    splits = raw["Stock Splits"].reindex(columns=close.columns).fillna(0).sort_index()
+
+    PRICE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    close.to_parquet(close_file)
+    splits.to_parquet(splits_file)
+    return close, splits
 
 
 def load_benchmark(ticker: str, start: date, end: date, refresh: bool = False) -> pd.Series:

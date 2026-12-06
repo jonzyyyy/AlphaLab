@@ -58,8 +58,8 @@ archive/           # original Colab notebooks kept for reference
 
 ## Data and caching
 
-- `data/sp500_membership.csv`, `data/sp500_market_caps.csv` and
-  `data/eps_history.csv` are committed snapshots, so a fresh clone never
+- `data/sp500_membership.csv`, `data/sp500_market_caps.csv`,
+  `data/shares_history.csv` and `data/eps_history.csv` are committed snapshots, so a fresh clone never
   fires per-ticker requests. Rebuilding them (`python -m alphalab --refresh`)
   makes one yfinance `.info` request per company that was an index member
   during the window (~580) plus the SEC requests below, and takes several
@@ -69,6 +69,10 @@ archive/           # original Colab notebooks kept for reference
   [fja05680/sp500](https://github.com/fja05680/sp500) dataset. Ticker
   renames where Yahoo files the history under the new symbol (BK→BNY,
   FI→FISV, MMC→MRSH) are mapped in `RENAMED_TICKERS` in `data.py`.
+- `data/shares_history.csv` is shares outstanding from each 10-Q/10-K cover
+  page, dated by filing. Market cap on a date = that day's close
+  (split-adjusted, not dividend-adjusted) × the latest share count filed
+  before it, restated for any later splits.
 - `data/eps_history.csv` is point-in-time trailing-12-month EPS built from
   SEC EDGAR 10-Q/10-K filings: one row per filing, dated by when it was
   filed. Fetching it (on refresh, or when a ticker is missing from the
@@ -94,10 +98,12 @@ Stated up front because they matter for interpreting the results:
   history, so they drop out while they were still members. Acquisitions
   usually happen at a premium, so this slightly *understates* returns. The
   membership snapshot is only as current as the upstream dataset.
-- **Historical market caps are estimated** as today's market cap × (price
-  then ÷ price now). Splits cancel out; buybacks and share issuance do not,
-  shifting a company's estimate by a few percent a year — enough to move
-  names near the top-100 cutoff in or out, not to change the picture.
+- **Some historical market caps are estimated.** Most companies (~95%) use
+  SEC share counts. Multi-class companies (Alphabet, Berkshire, Visa, …)
+  report shares per class, which the SEC endpoint omits, and any company
+  whose SEC-based market cap today is >25% off Yahoo's is distrusted; both
+  fall back to today's market cap × (close then ÷ close now), which ignores
+  buybacks and share issuance (median error ~3% vs the SEC figure).
   (Earlier versions ranked the universe by *today's* market caps and index
   list, which only included companies that later became large — e.g. WDC
   was held from Sep 2025, when it ranked ~#237.)

@@ -10,16 +10,18 @@ from alphalab.backtest import (
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
+    load_closes_and_splits,
     load_eps_history,
     load_market_caps,
     load_membership,
     load_prices,
+    load_shares_history,
     members_between,
     train_test_split_index,
 )
 from alphalab.factors import Factor, Momentum, Value, compute_factor_table
 from alphalab.metrics import compute_metrics, format_metrics_table, metrics_table
-from alphalab.pipeline import holdings_frame, run_pipeline
+from alphalab.pipeline import build_universe, holdings_frame, run_pipeline
 from alphalab.plotting import plot_cumulative_returns
 from alphalab.selection import select_stocks
 from alphalab.universe import PointInTimeUniverse
@@ -33,15 +35,18 @@ __all__ = [
     "PointInTimeUniverse",
     "Settings",
     "Value",
+    "build_universe",
     "compute_factor_table",
     "compute_metrics",
     "format_metrics_table",
     "holdings_frame",
     "load_benchmark",
+    "load_closes_and_splits",
     "load_eps_history",
     "load_market_caps",
     "load_membership",
     "load_prices",
+    "load_shares_history",
     "members_between",
     "metrics_table",
     "plot_cumulative_returns",

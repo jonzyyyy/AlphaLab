@@ -12,9 +12,9 @@ import streamlit as st
 
 from alphalab import (
     Momentum,
-    PointInTimeUniverse,
     Settings,
     Value,
+    build_universe,
     format_metrics_table,
     holdings_frame,
     load_eps_history,
@@ -89,7 +89,7 @@ candidates = tuple(members_between(membership, start, end))
 market_caps = cached_market_caps(candidates, settings.refresh)
 prices = cached_prices(tuple(market_caps.index), start, end, settings.refresh)
 train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
-universe = PointInTimeUniverse(membership, market_caps, prices, settings.universe_size)
+universe = build_universe(settings, membership, market_caps, prices, start, end)
 
 needed = universe_tickers(universe, prices.index, test_index, settings.rebalance_freq)
 eps = cached_eps_history(tuple(needed), settings.refresh)
@@ -160,7 +160,7 @@ with right:
     st.dataframe(format_metrics_table(metrics), width="stretch")
 
 st.caption(
-    "Known limitations: historical market caps are estimated from today's, "
+    "Known limitations: market caps are estimated for multi-class companies, "
     "acquired companies with no remaining price history are missing, "
     "quarterly TTM EPS is approximate, no transaction costs. "
     "See the README for details."

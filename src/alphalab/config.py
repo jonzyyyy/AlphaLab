@@ -16,6 +16,7 @@ PRICE_CACHE_DIR = DATA_DIR / "cache"
 MARKET_CAP_CACHE = DATA_DIR / "sp500_market_caps.csv"
 MEMBERSHIP_CACHE = DATA_DIR / "sp500_membership.csv"
 EPS_HISTORY_CACHE = DATA_DIR / "eps_history.csv"
+SHARES_HISTORY_CACHE = DATA_DIR / "shares_history.csv"
 
 
 @dataclass(frozen=True)

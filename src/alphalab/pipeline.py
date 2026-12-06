@@ -11,10 +11,12 @@ from alphalab.backtest import BacktestResult, run_backtest, universe_tickers
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
+    load_closes_and_splits,
     load_eps_history,
     load_market_caps,
     load_membership,
     load_prices,
+    load_shares_history,
     members_between,
     train_test_split_index,
 )
@@ -42,7 +44,7 @@ def run_pipeline(settings: Settings = Settings()) -> dict:
     market_caps = load_market_caps(candidates, refresh=settings.refresh)
 
     prices = load_prices(list(market_caps.index), start, end, refresh=settings.refresh)
-    universe = PointInTimeUniverse(membership, market_caps, prices, settings.universe_size)
+    universe = build_universe(settings, membership, market_caps, prices, start, end)
     train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
     logger.info(
         "Train %s to %s, test %s to %s",
@@ -91,6 +93,29 @@ def run_pipeline(settings: Settings = Settings()) -> dict:
         "benchmark_cum_returns": (1 + benchmark_returns).cumprod(),
         "metrics": metrics,
     }
+
+
+def build_universe(
+    settings: Settings,
+    membership: pd.DataFrame,
+    market_caps: pd.Series,
+    prices: pd.DataFrame,
+    start: date,
+    end: date,
+) -> PointInTimeUniverse:
+    """Point-in-time universe with SEC share counts where available."""
+    tickers = list(prices.columns)
+    closes, splits = load_closes_and_splits(tickers, start, end, refresh=settings.refresh)
+    # Share counts are only needed for companies that were members during the
+    # test window, when the universe is actually used.
+    _, test_index = train_test_split_index(prices.index, settings.split_ratio)
+    first_signal = test_index[0] - timedelta(days=7)  # scores use the prior close
+    in_test = [t for t in members_between(membership, first_signal, end) if t in set(tickers)]
+    shares = load_shares_history(in_test, refresh=settings.refresh)
+    return PointInTimeUniverse(
+        membership, market_caps, closes, settings.universe_size,
+        shares_history=shares, splits=splits,
+    )
 
 
 def holdings_frame(result: BacktestResult) -> pd.DataFrame:
