@@ -76,7 +76,8 @@ class PointInTimeUniverse:
                 if ticker not in splits.columns:
                     return 1.0
                 ratios = splits[ticker]
-                return float(ratios[(ratios.index > counted_on) & (ratios > 0)].prod())
+                after = ratios[(ratios.index > counted_on) & (ratios > 0)]
+                return float(np.prod(after.to_numpy(dtype=float)))
 
             shares["Shares"] *= [factor(t, d) for t, d in zip(shares["Ticker"], shares["AsOf"])]
         return shares.sort_values("Filed")
@@ -91,7 +92,7 @@ class PointInTimeUniverse:
         sec_cap = latest.loc[tickers, "Shares"] * self.latest_closes[tickers]
         ratio = (sec_cap / self.market_caps[tickers]).where(lambda r: r > 0)
         with np.errstate(divide="ignore", invalid="ignore"):
-            mismatch = np.log(ratio).abs() > np.log(1 + max_mismatch)
+            mismatch = np.abs(np.log(ratio)) > np.log(1 + max_mismatch)
         bad = ratio[mismatch | ratio.isna()].index
         if len(bad):
             logger.info(
