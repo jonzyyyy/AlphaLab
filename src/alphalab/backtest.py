@@ -22,7 +22,7 @@ class BacktestResult:
     daily_returns: pd.Series
     cum_returns: pd.Series  # growth of 1.0 over the test period
     holdings: dict[pd.Timestamp, list[str]]  # rebalance date -> tickers held
-    universes: dict[pd.Timestamp, list[str]] = field(default_factory=dict)  # date -> candidates
+    universes: dict[pd.Timestamp, list[str]] = field(default_factory=lambda: {})  # date -> candidates
 
 
 def rebalance_schedule(test_index: pd.DatetimeIndex, freq: str = "QS") -> pd.DatetimeIndex:
@@ -82,7 +82,7 @@ def run_backtest(
     all_returns: list[pd.Series] = []
 
     for i, rebalance_date in enumerate(schedule):
-        as_of = signal_date(prices.index, rebalance_date)
+        as_of = signal_date(pd.DatetimeIndex(prices.index), rebalance_date)
         candidates = universe(as_of) if universe is not None else list(prices.columns)
         table = compute_factor_table(prices[candidates], as_of, factors)
         selected = select_stocks(table, factors, top_n)

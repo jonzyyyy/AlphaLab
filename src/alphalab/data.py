@@ -145,8 +145,8 @@ def _load_edgar_history(
         cached = pd.DataFrame(columns=["Ticker"])
 
     missing = tickers if refresh else sorted(set(tickers) - set(cached["Ticker"]))
+    agent = edgar.user_agent()
     if missing:
-        agent = edgar.user_agent()
         if agent is None:
             message = (
                 f"{len(missing)} tickers need {what} from SEC EDGAR, which requires the "
@@ -158,7 +158,7 @@ def _load_edgar_history(
                 missing = []
             else:
                 raise RuntimeError(message)
-    if missing:
+    if missing and agent is not None:
         logger.info("Fetching %s from SEC EDGAR for %d tickers", what, len(missing))
         fetched = fetch(missing, agent)
         parts = [f for f in (cached[~cached["Ticker"].isin(missing)], fetched) if not f.empty]
@@ -205,9 +205,19 @@ def _price_cache_file(kind: str, tickers: list[str], start: date, end: date) -> 
 
 def _download(tickers: list[str], start: date, end: date, **kwargs) -> pd.DataFrame:
     raw = yf.download(tickers, start=start, end=end, progress=False, group_by="column", **kwargs)
+    if raw is None:
+        raise RuntimeError(f"yfinance returned nothing for {len(tickers)} tickers")
     if not isinstance(raw.columns, pd.MultiIndex):  # single ticker on old yfinance
         raw.columns = pd.MultiIndex.from_product([raw.columns, tickers[:1]])
     return raw
+
+
+def _field(raw: pd.DataFrame, name: str) -> pd.DataFrame:
+    """One field (e.g. "Close") of a download, as a date x ticker frame."""
+    frame = raw[name]
+    if not isinstance(frame, pd.DataFrame):
+        frame = frame.to_frame()
+    return frame
 
 
 def load_prices(
@@ -223,8 +233,8 @@ def load_prices(
     if not refresh and cache_file.exists():
         return pd.read_parquet(cache_file)
 
-    close = _download(tickers, start, end, auto_adjust=True)["Close"]
-    close = close.dropna(axis=1, how="all").sort_index()
+    close = _field(_download(tickers, start, end, auto_adjust=True), "Close")
+    close = close.dropna(axis="columns", how="all").sort_index()
     if close.empty:
         raise RuntimeError(
             f"No price data returned for {len(tickers)} tickers between {start} and {end}"
@@ -251,8 +261,8 @@ def load_closes_and_splits(
         return pd.read_parquet(close_file), pd.read_parquet(splits_file)
 
     raw = _download(tickers, start, end, auto_adjust=False, actions=True)
-    close = raw["Close"].dropna(axis=1, how="all").sort_index()
-    splits = raw["Stock Splits"].reindex(columns=close.columns).fillna(0).sort_index()
+    close = _field(raw, "Close").dropna(axis="columns", how="all").sort_index()
+    splits = _field(raw, "Stock Splits").reindex(columns=close.columns).fillna(0).sort_index()
 
     PRICE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     close.to_parquet(close_file)

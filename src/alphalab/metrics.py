@@ -34,9 +34,10 @@ def compute_metrics(
             "n_days": n,
         }
 
-    total_return = (1 + returns).prod() - 1
+    values = returns.to_numpy(dtype=float)
+    total_return = float(np.prod(1 + values)) - 1
     annualized_return = (1 + total_return) ** (trading_days_per_year / n) - 1
-    annualized_vol = returns.std(ddof=1) * np.sqrt(trading_days_per_year)
+    annualized_vol = float(values.std(ddof=1) * np.sqrt(trading_days_per_year))
     sharpe = (
         (annualized_return - risk_free_rate) / annualized_vol
         if annualized_vol > 0
@@ -68,6 +69,13 @@ def format_metrics_table(table: pd.DataFrame) -> pd.DataFrame:
         "sharpe_ratio": "{:.2f}".format,
         "n_days": "{:.0f}".format,
     }
-    return table.apply(
-        lambda row: row.map(formatters.get(row.name, "{:.4f}".format)), axis=1
+    return pd.DataFrame(
+        {
+            column: [
+                formatters.get(str(metric), "{:.4f}".format)(value)
+                for metric, value in table[column].items()
+            ]
+            for column in table.columns
+        },
+        index=table.index,
     )
