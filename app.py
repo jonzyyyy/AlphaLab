@@ -37,14 +37,33 @@ st.caption(
     "compares the out-of-sample result against SPY."
 )
 
+# Sliders start at the defaults in config.py, so the app opens on the same
+# run as `python -m alphalab`. Moving a slider changes only this session.
+defaults = Settings()
+
+
+def clamp(value, low, high):
+    """Keep a config default inside the slider's range."""
+    return min(max(value, low), high)
+
+
 with st.sidebar:
     st.header("Parameters")
-    universe_size = st.slider("Universe size (largest by market cap)", 20, 150, 50, step=10)
-    top_n = st.slider("Stocks held", 3, 20, 5)
-    data_years = st.slider("Years of history", 1, 5, 2)
-    split_ratio = st.slider("Train fraction", 0.5, 0.9, 0.7, step=0.05)
+    st.caption("Defaults come from `config.py`.")
+    universe_size = st.slider(
+        "Universe size (largest by market cap)", 10, 500,
+        clamp(defaults.universe_size, 10, 500), step=10,
+    )
+    top_n = st.slider("Stocks held", 1, 30, clamp(defaults.top_n_stocks, 1, 30))
+    data_years = st.slider(
+        "Years of history", 1, 15, clamp(defaults.data_years, 1, 15),
+        help="SEC EDGAR earnings data starts around 2009, so 15 years is the useful maximum.",
+    )
+    split_ratio = st.slider(
+        "Train fraction", 0.5, 0.9, clamp(defaults.split_ratio, 0.5, 0.9), step=0.05
+    )
     starting_amount = st.number_input(
-        "Starting amount ($)", min_value=1_000, value=10_000, step=1_000
+        "Starting amount ($)", min_value=1_000, value=int(defaults.starting_amount), step=1_000
     )
     st.divider()
     refresh = st.checkbox(
@@ -72,6 +91,10 @@ def cached_prices(tickers: tuple[str, ...], start: date, end: date, refresh: boo
 def cached_eps_history(tickers: tuple[str, ...], refresh: bool) -> pd.DataFrame:
     return load_eps_history(list(tickers), refresh=refresh)
 
+
+if top_n > universe_size:
+    st.error(f"Stocks held ({top_n}) can't be more than the universe size ({universe_size}).")
+    st.stop()
 
 settings = Settings(
     universe_size=universe_size,
