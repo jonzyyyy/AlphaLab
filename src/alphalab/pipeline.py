@@ -7,7 +7,13 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from alphalab.backtest import BacktestResult, run_backtest, universe_tickers
+from alphalab.backtest import (
+    BacktestResult,
+    annual_turnover,
+    break_even_cost_bps,
+    run_backtest,
+    universe_tickers,
+)
 from alphalab.config import Settings
 from alphalab.data import (
     load_benchmark,
@@ -65,6 +71,7 @@ def run_pipeline(settings: Settings | None = None) -> dict:
         test_index,
         settings.rebalance_freq,
         universe=universe,
+        cost_bps=settings.cost_bps,
     )
 
     benchmark_prices = load_benchmark(
@@ -94,6 +101,8 @@ def run_pipeline(settings: Settings | None = None) -> dict:
         "benchmark_returns": benchmark_returns,
         "benchmark_cum_returns": (1 + benchmark_returns).cumprod(),
         "metrics": metrics,
+        "annual_turnover": annual_turnover(result, settings.trading_days_per_year),
+        "break_even_cost_bps": break_even_cost_bps(result, benchmark_returns),
     }
 
 
@@ -117,6 +126,23 @@ def build_universe(
     return PointInTimeUniverse(
         membership, market_caps, closes, settings.universe_size,
         shares_history=shares, splits=splits,
+    )
+
+
+def cost_summary(output: dict) -> str:
+    """One line on trading costs for a `run_pipeline` output."""
+    settings, result = output["settings"], output["result"]
+    break_even = output["break_even_cost_bps"]
+    if break_even == 0:
+        verdict = f"doesn't beat {settings.benchmark_ticker} even before costs"
+    elif break_even == float("inf"):
+        verdict = f"beats {settings.benchmark_ticker} at any realistic cost"
+    else:
+        verdict = f"break-even vs {settings.benchmark_ticker}: {break_even:.0f} bps per trade"
+    return (
+        f"Costs: {settings.cost_bps:g} bps per trade, turnover "
+        f"{output['annual_turnover']:.1f}x a year, {verdict}. Return before costs: "
+        f"{float((1 + result.gross_returns).prod() - 1):.2%}."
     )
 
 

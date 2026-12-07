@@ -30,6 +30,7 @@ class Settings:
     benchmark_ticker: str = "SPY"  # what the strategy's test-period return is compared against
     starting_amount: float = 10_000.0  # notional portfolio value for the growth chart
     rebalance_freq: str = "QS"  # pandas offset alias for rebalance cadence ("QS" = quarter start)
+    cost_bps: float = 10.0  # trading cost in basis points of the amount traded (spread + impact)
     momentum_lookback_days: int = 126  # trading days back for the momentum factor (~6 months)
     risk_free_rate: float = 0.0  # annual rate subtracted from returns when computing Sharpe
     trading_days_per_year: int = 252  # annualization factor for return/volatility metrics
@@ -40,5 +41,7 @@ class Settings:
             raise ValueError(f"split_ratio must be in (0, 1), got {self.split_ratio}")
         if self.top_n_stocks < 1:
             raise ValueError("top_n_stocks must be at least 1")
+        if self.cost_bps < 0:
+            raise ValueError("cost_bps can't be negative")
         if self.universe_size < self.top_n_stocks:
             raise ValueError("universe_size must be at least top_n_stocks")

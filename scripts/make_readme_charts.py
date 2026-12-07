@@ -95,8 +95,8 @@ def equity_chart() -> None:
     start, end = output["test_index"][0], output["test_index"][-1]
     ax.set_title(
         f"Growth of ${settings.starting_amount:,.0f}, out-of-sample "
-        f"({start:%b %Y} to {end:%b %Y}): {settings.universe_size} largest members, "
-        f"{settings.top_n_stocks} held",
+        f"({start:%b %Y} to {end:%b %Y})\n{settings.universe_size} largest members, "
+        f"{settings.top_n_stocks} held, {settings.cost_bps:g} bps costs",
         loc="left", color=TEXT, fontsize=11.5, pad=12,
     )
     ax.margins(x=0)

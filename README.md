@@ -37,16 +37,33 @@ candidate.
 
 With the defaults in [`config.py`](src/alphalab/config.py) (10 years of
 data, the last 30% held out, the 300 largest members, 5 stocks held,
-quarterly rebalancing):
+quarterly rebalancing, 10 bps trading cost):
 
 ![Growth of $10,000, strategy vs SPY](assets/equity_curve.png)
 
 | Dec 2023 – Dec 2026 | Strategy | SPY |
 |---|---|---|
-| Total return | 114.2% | 64.4% |
-| Annualized return | 29.0% | 18.1% |
-| Annualized volatility | 22.6% | 16.0% |
-| Sharpe ratio (rf = 0) | 1.28 | 1.13 |
+| Total return | 139.3% | 64.4% |
+| Annualized return | 33.9% | 18.1% |
+| Annualized volatility | 24.3% | 16.0% |
+| Sharpe ratio (rf = 0) | 1.40 | 1.13 |
+
+### Transaction costs
+
+Each rebalance trades from the drifted weights back to equal weights in the
+new picks. The cost is the total weight traded × a cost per trade, taken off
+that day's return. The strategy replaces most of its holdings each quarter,
+so it trades **6.4× its value a year**.
+
+| Cost per trade | 0 bps | 10 bps (default) | 25 bps | 50 bps | 100 bps |
+|---|---|---|---|---|---|
+| Total return | 143.9% | 139.3% | 132.4% | 121.5% | 101.0% |
+| Sharpe ratio | 1.43 | 1.40 | 1.34 | 1.25 | 1.07 |
+
+For large US stocks a realistic cost is around 5–10 bps (bid–ask spread plus
+price impact; commissions are close to zero). The strategy would only fall
+back to SPY's return at about **200 bps per trade**, so costs don't change
+the conclusion; the concentration risks below matter far more.
 
 **How much to trust this.** Not much on its own:
 - With only 5 stocks, one or two holdings decide each quarter. For example,
@@ -75,15 +92,17 @@ prices arrive.
      or stale (over 200 days old) earnings get no value score.
    - *Momentum:* return over the previous 126 trading days (about 6 months).
      Higher is better.
-3. **Selection:** rank each factor, average the ranks, and hold the top
-   names equal-weight.
-4. **Rebalancing:** quarterly, scoring on the previous trading day's close.
+3. **Selection:** rank each factor, average the ranks, and buy the top
+   names equal-weight. Holdings then drift with prices until the next
+   rebalance, as they would in a real account.
+4. **Rebalancing:** quarterly, scoring and trading at the previous trading
+   day's close, with a flat cost per amount traded (default 10 bps).
 5. **Evaluation:** the last 30% of the sample is out-of-sample. No
    parameters are fitted on the first 70%; it only provides lookback history.
 
 ## Testing
 
-`pytest` runs 37 offline tests. Most of them check point-in-time behaviour,
+`pytest` runs 43 offline tests. Most of them check point-in-time behaviour,
 for example:
 - Factors are never evaluated on or after the rebalance date.
 - A price jump on the rebalance day cannot affect that day's selection.
@@ -92,6 +111,8 @@ for example:
 - Companies join and leave the universe on their index membership dates.
 - Trailing EPS is rebuilt correctly from 10-K and 10-Q filings, ignoring
   later restatements, and adjusted for stock splits.
+- Holdings drift with prices, and costs equal exactly turnover × rate
+  (replacing every holding costs twice the rate).
 
 To check that the tests catch real bugs, I reintroduced the original
 look-ahead and filing-date bugs: six tests failed.
@@ -113,7 +134,7 @@ streamlit run app.py               # interactive dashboard at localhost:8501
 pytest                             # tests
 ```
 
-Options: `python -m alphalab --universe-size 100 --years 4 --top-n 20`.
+Options: `python -m alphalab --universe-size 100 --years 4 --top-n 20 --cost-bps 25`.
 The notebook `notebooks/research.ipynb` walks through each step.
 
 The committed data snapshots cover the default settings, so a fresh clone
@@ -189,13 +210,13 @@ Details:
   not exact, because share counts change during the year. EPS counts as known
   on the filing date, usually a few weeks after the earnings release, which is
   a conservative lag.
-- **No transaction costs or slippage.**
+- **Costs are a flat rate per trade.** Real costs are higher for smaller
+  stocks and larger orders; the sensitivity table above covers a wide range.
 - **One train/test split,** and a small portfolio, so results depend heavily
   on the period (see above).
 
 ## Next steps
 
-- Transaction costs and turnover
 - Walk-forward evaluation instead of a single split
 - Factor diagnostics: information coefficient and decile returns
 - Regression on the Fama-French factors, to separate any alpha from known

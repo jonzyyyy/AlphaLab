@@ -14,7 +14,10 @@ from alphalab import (
     Momentum,
     Settings,
     Value,
+    annual_turnover,
+    break_even_cost_bps,
     build_universe,
+    cost_summary,
     format_metrics_table,
     holdings_frame,
     load_eps_history,
@@ -62,6 +65,11 @@ with st.sidebar:
     split_ratio = st.slider(
         "Train fraction", 0.5, 0.9, clamp(defaults.split_ratio, 0.5, 0.9), step=0.05
     )
+    cost_bps = st.slider(
+        "Trading cost (bps of amount traded)", 0, 100,
+        int(clamp(defaults.cost_bps, 0, 100)), step=5,
+        help="Bid-ask spread plus market impact. ~5-10 bps is typical for large US stocks.",
+    )
     starting_amount = st.number_input(
         "Starting amount ($)", min_value=1_000, value=int(defaults.starting_amount), step=1_000
     )
@@ -101,6 +109,7 @@ settings = Settings(
     top_n_stocks=top_n,
     data_years=data_years,
     split_ratio=split_ratio,
+    cost_bps=float(cost_bps),
     starting_amount=float(starting_amount),
     refresh=refresh,
 )
@@ -126,6 +135,7 @@ result = run_backtest(
     test_index,
     settings.rebalance_freq,
     universe=universe,
+    cost_bps=settings.cost_bps,
 )
 benchmark_prices = cached_prices(
     (settings.benchmark_ticker,), start, end, settings.refresh
@@ -155,6 +165,16 @@ cols[0].metric(
 cols[1].metric("Annualized return", f"{strategy['annualized_return']:.1%}")
 cols[2].metric("Annualized volatility", f"{strategy['annualized_vol']:.1%}")
 cols[3].metric("Sharpe ratio", f"{strategy['sharpe_ratio']:.2f}")
+st.caption(
+    cost_summary(
+        {
+            "settings": settings,
+            "result": result,
+            "annual_turnover": annual_turnover(result, settings.trading_days_per_year),
+            "break_even_cost_bps": break_even_cost_bps(result, benchmark_returns),
+        }
+    )
+)
 
 fig = go.Figure()
 fig.add_scatter(
@@ -186,6 +206,6 @@ with right:
 st.caption(
     "Known limitations: market caps are estimated for multi-class companies, "
     "acquired companies with no remaining price history are missing, "
-    "quarterly TTM EPS is approximate, no transaction costs. "
+    "quarterly TTM EPS is approximate, costs are a flat rate per trade. "
     "See the README for details."
 )
