@@ -6,6 +6,7 @@ import argparse
 import logging
 
 from alphalab.config import Settings
+from alphalab.diagnostics import format_diagnostics
 from alphalab.metrics import format_metrics_table
 from alphalab.pipeline import cost_summary, holdings_frame, run_pipeline
 
@@ -13,7 +14,8 @@ from alphalab.pipeline import cost_summary, holdings_frame, run_pipeline
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="python -m alphalab",
-        description="Run the value+momentum backtest against SPY.",
+        description="Run the value+momentum backtest against SPY on the train and "
+        "test periods.",
     )
     parser.add_argument(
         "--refresh",
@@ -48,11 +50,21 @@ def main() -> None:
 
     output = run_pipeline(settings)
 
-    print("\nHoldings per rebalance date:")
-    print(holdings_frame(output["result"]).to_string())
-    print("\nPerformance over the test period:")
-    print(format_metrics_table(output["metrics"]).to_string())
-    print(f"\n{cost_summary(output)}")
+    for name, label in (("train", "TRAIN (in-sample)"), ("test", "TEST (out-of-sample)")):
+        period = output[name]
+        print(f"\n===== {label}: {period.index[0].date()} to {period.index[-1].date()} =====")
+        print("\nHoldings per rebalance date:")
+        print(holdings_frame(period.result).to_string())
+        print("\nPerformance:")
+        print(format_metrics_table(period.metrics).to_string())
+        print(f"\n{cost_summary(period, settings)}")
+
+        summary, deciles = format_diagnostics(period.diagnostics)
+        print("\nFactor diagnostics across every candidate (IC = rank correlation of")
+        print("score with the next holding period's return; higher score = better):")
+        print(summary.to_string())
+        print("\nAverage return per holding period by score decile (1 = worst, 10 = best):")
+        print(deciles.to_string())
 
 
 if __name__ == "__main__":

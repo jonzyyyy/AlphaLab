@@ -56,11 +56,16 @@ class Value(Factor):
     higher_is_better = False
 
     def __init__(self, eps_history: pd.DataFrame, max_staleness_days: int = 200):
-        self.eps_history = eps_history.dropna(subset=["Filed", "TTM_EPS"]).sort_values("Filed")
+        # Sorted so the last row per ticker is its most recent period. One filing
+        # reports several periods (a 10-K restates prior years), so sorting by
+        # filing date alone would leave the pick among them arbitrary.
+        self.eps_history = eps_history.dropna(subset=["Filed", "TTM_EPS"]).sort_values(
+            ["PeriodEnd", "Filed"], kind="stable"
+        )
         self.max_staleness = pd.Timedelta(days=max_staleness_days)
 
     def eps_as_of(self, as_of: pd.Timestamp) -> pd.Series:
-        """Latest TTM EPS per ticker from filings made before `as_of`."""
+        """TTM EPS for each ticker's most recent period, from filings made before `as_of`."""
         known = self.eps_history[self.eps_history["Filed"] < as_of]
         latest = known.groupby("Ticker").last()
         fresh = latest[as_of - latest["PeriodEnd"] <= self.max_staleness]

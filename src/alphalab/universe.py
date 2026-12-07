@@ -81,7 +81,8 @@ class PointInTimeUniverse:
 
             pairs = zip(shares["Ticker"], shares["AsOf"], strict=True)
             shares["Shares"] *= [factor(ticker, counted_on) for ticker, counted_on in pairs]
-        return shares.sort_values("Filed")
+        # Last row per ticker = the most recent count (a filing can report several)
+        return shares.sort_values(["AsOf", "Filed"], kind="stable")
 
     def _drop_mismatched_shares(self, max_mismatch: float) -> None:
         latest = self.shares.groupby("Ticker").last()
@@ -109,7 +110,7 @@ class PointInTimeUniverse:
         return sorted(set(m.loc[active, "Ticker"]))
 
     def shares_as_of(self, as_of: pd.Timestamp) -> pd.Series:
-        """Latest split-adjusted share count per ticker filed before `as_of`."""
+        """Most recent split-adjusted share count per ticker, from filings before `as_of`."""
         known = self.shares[self.shares["Filed"] < as_of]
         latest = known.groupby("Ticker").last()
         fresh = latest[as_of - latest["AsOf"] <= self.max_staleness]

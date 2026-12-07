@@ -12,12 +12,15 @@ import streamlit as st
 
 from alphalab import (
     Momentum,
+    PeriodRun,
     Settings,
     Value,
-    annual_turnover,
-    break_even_cost_bps,
+    backtest_windows,
     build_universe,
+    combined_growth,
     cost_summary,
+    evaluate_period,
+    format_diagnostics,
     format_metrics_table,
     holdings_frame,
     load_eps_history,
@@ -25,9 +28,6 @@ from alphalab import (
     load_membership,
     load_prices,
     members_between,
-    metrics_table,
-    run_backtest,
-    train_test_split_index,
     universe_tickers,
 )
 
@@ -37,7 +37,15 @@ st.title("AlphaLab — Value + Momentum Factor Strategy")
 st.caption(
     "Ranks the largest S&P 500 members at each rebalance on trailing P/E and 6-month momentum, "
     "holds the top composite picks equal-weight, rebalances quarterly, and "
-    "compares the out-of-sample result against SPY."
+    "compares the result against SPY."
+)
+st.info(
+    "**How to use the train/test split.** The history is split in two. Tune the settings "
+    "while looking only at the **train** period (in-sample). Once you've settled on them, look "
+    "at the **test** period (out-of-sample): it shows how those choices do on data they weren't "
+    "tuned on. If you keep changing settings to improve the test result, the test period "
+    "becomes training data too and stops being an honest check. Use *Hide test period* in "
+    "the sidebar while you tune."
 )
 
 # Sliders start at the defaults in config.py, so the app opens on the same
@@ -74,6 +82,11 @@ with st.sidebar:
         "Starting amount ($)", min_value=1_000, value=int(defaults.starting_amount), step=1_000
     )
     st.divider()
+    hide_test = st.toggle(
+        "Hide test period",
+        help="Show only the train period, so you can tune without seeing the test result.",
+    )
+    log_scale = st.toggle("Log scale on the growth chart", value=True)
     refresh = st.checkbox(
         "Force re-download",
         help="Ignore the on-disk price/EPS caches for this run.",
@@ -116,92 +129,183 @@ settings = Settings(
 end = date.today()
 start = end - timedelta(days=settings.data_years * 365)
 
-membership = cached_membership(settings.refresh)
-candidates = tuple(members_between(membership, start, end))
-market_caps = cached_market_caps(candidates, settings.refresh)
-prices = cached_prices(tuple(market_caps.index), start, end, settings.refresh)
-dates = pd.DatetimeIndex(prices.index)
-train_index, test_index = train_test_split_index(dates, settings.split_ratio)
-universe = build_universe(settings, membership, market_caps, prices, start, end)
+try:
+    membership = cached_membership(settings.refresh)
+    candidates = tuple(members_between(membership, start, end))
+    market_caps = cached_market_caps(candidates, settings.refresh)
+    prices = cached_prices(tuple(market_caps.index), start, end, settings.refresh)
+    dates = pd.DatetimeIndex(prices.index)
+    try:
+        windows = dict(zip(("train", "test"), backtest_windows(dates, settings), strict=True))
+    except ValueError as exc:
+        st.error(str(exc))
+        st.stop()
+    universe = build_universe(settings, membership, market_caps, prices, start, end)
 
-needed = universe_tickers(universe, dates, test_index, settings.rebalance_freq)
-eps = cached_eps_history(tuple(needed), settings.refresh)
+    needed = set().union(
+        *(universe_tickers(universe, dates, w, settings.rebalance_freq) for w in windows.values())
+    )
+    eps = cached_eps_history(tuple(sorted(needed)), settings.refresh)
+except RuntimeError as exc:
+    # Settings beyond the saved data need SEC EDGAR, which needs SEC_USER_AGENT
+    # (set as a secret when deployed). Explain instead of showing a traceback.
+    st.warning(
+        "These settings need data that isn't saved with the app, and it couldn't be "
+        f"downloaded: {exc}\n\nTry settings closer to the defaults."
+    )
+    st.stop()
 factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
-
-result = run_backtest(
-    prices,
-    factors,
-    settings.top_n_stocks,
-    test_index,
-    settings.rebalance_freq,
-    universe=universe,
-    cost_bps=settings.cost_bps,
-)
 benchmark_prices = cached_prices(
     (settings.benchmark_ticker,), start, end, settings.refresh
 )[settings.benchmark_ticker]
-benchmark_returns = (
-    benchmark_prices.pct_change().reindex(result.daily_returns.index).dropna()
-)
-benchmark_cum = (1 + benchmark_returns).cumprod()
 
-metrics = metrics_table(
-    {"Strategy": result.daily_returns, settings.benchmark_ticker: benchmark_returns},
-    trading_days_per_year=settings.trading_days_per_year,
-)
+with st.spinner("Backtesting the train and test periods…"):
+    periods: dict[str, PeriodRun] = {
+        name: evaluate_period(
+            name, prices, factors, universe, window, benchmark_prices, settings
+        )
+        for name, window in windows.items()
+    }
+shown = ["train"] if hide_test else ["train", "test"]
+LABELS = {"train": "Train (in-sample)", "test": "Test (out-of-sample)"}
+benchmark = settings.benchmark_ticker
 
-st.subheader(
-    f"Out-of-sample test: {test_index[0].date()} to {test_index[-1].date()}"
-)
-
-strategy = metrics["Strategy"]
-benchmark = metrics[settings.benchmark_ticker]
-cols = st.columns(4)
-cols[0].metric(
-    "Total return",
-    f"{strategy['total_return']:.1%}",
-    f"{strategy['total_return'] - benchmark['total_return']:.1%} vs SPY",
-)
-cols[1].metric("Annualized return", f"{strategy['annualized_return']:.1%}")
-cols[2].metric("Annualized volatility", f"{strategy['annualized_vol']:.1%}")
-cols[3].metric("Sharpe ratio", f"{strategy['sharpe_ratio']:.2f}")
-st.caption(
-    cost_summary(
-        {
-            "settings": settings,
-            "result": result,
-            "annual_turnover": annual_turnover(result, settings.trading_days_per_year),
-            "break_even_cost_bps": break_even_cost_bps(result, benchmark_returns),
-        }
+# --- Headline metrics, one row per period ---------------------------------
+for name in shown:
+    period = periods[name]
+    strategy, bench = period.metrics["Strategy"], period.metrics[benchmark]
+    st.subheader(f"{LABELS[name]}: {period.index[0].date()} to {period.index[-1].date()}")
+    cols = st.columns(4)
+    cols[0].metric(
+        "Total return",
+        f"{strategy['total_return']:.1%}",
+        f"{strategy['total_return'] - bench['total_return']:+.1%} vs {benchmark}",
     )
-)
+    cols[1].metric(
+        "Annualized return",
+        f"{strategy['annualized_return']:.1%}",
+        f"{strategy['annualized_return'] - bench['annualized_return']:+.1%} vs {benchmark}",
+    )
+    cols[2].metric(
+        "Annualized volatility",
+        f"{strategy['annualized_vol']:.1%}",
+        f"{strategy['annualized_vol'] - bench['annualized_vol']:+.1%} vs {benchmark}",
+        delta_color="inverse",
+    )
+    cols[3].metric(
+        "Sharpe ratio",
+        f"{strategy['sharpe_ratio']:.2f}",
+        f"{strategy['sharpe_ratio'] - bench['sharpe_ratio']:+.2f} vs {benchmark}",
+    )
+    st.caption(cost_summary(period, settings))
+if hide_test:
+    st.caption("Test period hidden. Turn off *Hide test period* in the sidebar to see it.")
+
+
+def shade_test_period(fig: go.Figure) -> None:
+    """Shade the test period on a date-axis chart and label both periods."""
+    if hide_test:
+        return
+    test_index = periods["test"].index
+    fig.add_vrect(
+        x0=test_index[0], x1=test_index[-1], fillcolor="gray", opacity=0.12,
+        line_width=0, layer="below",
+        annotation_text="Test (out-of-sample)", annotation_position="top left",
+    )
+    train_index = periods["train"].index
+    fig.add_vrect(
+        x0=train_index[0], x1=train_index[-1], fillcolor="gray", opacity=0,
+        line_width=0, annotation_text="Train (in-sample)", annotation_position="top left",
+    )
+
+
+# --- Growth chart across both periods ---------------------------------------
+if hide_test:
+    train = periods["train"]
+    growth = pd.DataFrame(
+        {"Strategy": train.result.cum_returns, "Benchmark": train.benchmark_cum_returns}
+    )
+else:
+    growth = combined_growth(periods["train"], periods["test"])
+growth *= settings.starting_amount
 
 fig = go.Figure()
-fig.add_scatter(
-    x=result.cum_returns.index,
-    y=result.cum_returns * settings.starting_amount,
-    name="Strategy",
-)
-fig.add_scatter(
-    x=benchmark_cum.index,
-    y=benchmark_cum * settings.starting_amount,
-    name=settings.benchmark_ticker,
-)
+fig.add_scatter(x=growth.index, y=growth["Strategy"], name="Strategy")
+fig.add_scatter(x=growth.index, y=growth["Benchmark"], name=benchmark)
+shade_test_period(fig)
 fig.update_layout(
-    title=f"Growth of ${settings.starting_amount:,.0f}",
-    yaxis_title="Portfolio value ($)",
+    title=f"Growth of ${settings.starting_amount:,.0f}"
+    + ("" if hide_test else " (one account carried from train into test)"),
+    yaxis=dict(title="Portfolio value ($)", type="log" if log_scale else "linear"),
     legend=dict(orientation="h", y=1.02, yanchor="bottom"),
     margin=dict(t=80),
 )
 st.plotly_chart(fig, width="stretch")
+if log_scale:
+    st.caption("Log scale: the same percentage move is the same height in both periods.")
+
+# --- Holdings and full metrics per period ----------------------------------
+tabs = st.tabs([LABELS[name] for name in shown])
+for tab, name in zip(tabs, shown, strict=True):
+    with tab:
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**Holdings per rebalance**")
+            st.dataframe(holdings_frame(periods[name].result), width="stretch")
+        with right:
+            st.markdown("**Metrics**")
+            st.dataframe(format_metrics_table(periods[name].metrics), width="stretch")
+
+# --- Factor diagnostics -------------------------------------------------------
+st.subheader("Factor diagnostics")
+st.caption(
+    "The backtest only buys the top few stocks, so its return depends heavily on a handful "
+    "of picks. These use **every** candidate at each rebalance to check whether each "
+    "score actually orders stocks by what they return next. **IC** (information coefficient) "
+    "is the rank correlation between score and the next holding period's return: "
+    "0 = no relation, 0.05+ per period is a useful factor, and a t-stat above ~2 means the "
+    "average is unlikely to be luck. **Deciles** split the candidates into 10 groups by score; "
+    "a working factor's returns rise from decile 1 (worst score) to 10 (best). P/E is flipped "
+    "so a higher score is always better; *composite* is the combined rank the strategy "
+    "selects on."
+)
+summary = pd.concat(
+    {LABELS[name]: format_diagnostics(periods[name].diagnostics)[0] for name in shown},
+    names=["Period", "Factor"],
+)
+st.dataframe(summary, width="stretch")
 
 left, right = st.columns(2)
 with left:
-    st.subheader("Holdings per rebalance")
-    st.dataframe(holdings_frame(result), width="stretch")
+    factor_names = list(periods["train"].diagnostics.ic.columns)
+    chosen = st.selectbox(
+        "Factor", factor_names, index=factor_names.index("composite"), key="decile_factor"
+    )
+    decile_fig = go.Figure()
+    for name in shown:
+        deciles = periods[name].diagnostics.mean_bucket_returns[chosen]
+        decile_fig.add_bar(x=deciles.index, y=deciles, name=LABELS[name])
+    decile_fig.update_layout(
+        title=f"{chosen}: average return per holding period, by score decile",
+        xaxis=dict(title="Decile (1 = worst score, 10 = best)", dtick=1),
+        yaxis=dict(title="Return", tickformat=".1%"),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom"),
+        margin=dict(t=80),
+    )
+    st.plotly_chart(decile_fig, width="stretch")
 with right:
-    st.subheader("Metrics")
-    st.dataframe(format_metrics_table(metrics), width="stretch")
+    ic = pd.concat([periods[name].diagnostics.ic for name in shown])
+    ic_fig = go.Figure()
+    for factor in ic.columns:
+        ic_fig.add_bar(x=ic.index, y=ic[factor], name=factor)
+    shade_test_period(ic_fig)
+    ic_fig.update_layout(
+        title="IC at each rebalance",
+        yaxis=dict(title="Rank correlation with next-period return"),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom"),
+        margin=dict(t=80),
+    )
+    st.plotly_chart(ic_fig, width="stretch")
 
 st.caption(
     "Known limitations: market caps are estimated for multi-class companies, "

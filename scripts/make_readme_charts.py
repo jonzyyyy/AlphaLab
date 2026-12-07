@@ -76,10 +76,10 @@ def bias_chart() -> None:
 
 def equity_chart() -> None:
     output = run_pipeline(Settings(refresh=False))  # the defaults in config.py
-    settings = output["settings"]
+    settings, test = output["settings"], output["test"]
     series = {
-        "Strategy": (output["result"].cum_returns, STRATEGY),
-        settings.benchmark_ticker: (output["benchmark_cum_returns"], BENCHMARK),
+        "Strategy": (test.result.cum_returns, STRATEGY),
+        settings.benchmark_ticker: (test.benchmark_cum_returns, BENCHMARK),
     }
     fig, ax = plt.subplots(figsize=(9, 4.2), dpi=150)
     for name, (cum, color) in series.items():
@@ -92,7 +92,7 @@ def equity_chart() -> None:
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.yaxis.set_major_formatter(lambda y, _: f"${y:,.0f}")
     ax.legend(frameon=False, loc="upper left", labelcolor=TEXT)
-    start, end = output["test_index"][0], output["test_index"][-1]
+    start, end = test.index[0], test.index[-1]
     ax.set_title(
         f"Growth of ${settings.starting_amount:,.0f}, out-of-sample "
         f"({start:%b %Y} to {end:%b %Y})\n{settings.universe_size} largest members, "
@@ -104,7 +104,7 @@ def equity_chart() -> None:
     fig.subplots_adjust(right=0.82)
     fig.savefig(ASSETS / "equity_curve.png", facecolor="white")
     plt.close(fig)
-    print(output["metrics"].loc["total_return"])
+    print(test.metrics.loc["total_return"])
 
 
 if __name__ == "__main__":

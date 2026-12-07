@@ -25,6 +25,20 @@ def test_value_ignores_a_filing_made_on_the_evaluation_date(eps_history):
     assert value.eps_as_of(pd.Timestamp("2025-05-02"))["AAA"] == 3.0
 
 
+def test_value_uses_the_latest_period_when_one_filing_reports_several():
+    # A 10-K reports the latest year and restates earlier ones; an amendment
+    # to an old period filed later must not replace the newer figure either.
+    history = pd.DataFrame(
+        {
+            "Ticker": ["AAA"] * 4,
+            "PeriodEnd": pd.to_datetime(["2025-12-31", "2023-12-31", "2024-12-31", "2024-12-31"]),
+            "Filed": pd.to_datetime(["2026-02-01", "2026-02-01", "2026-02-01", "2026-03-01"]),
+            "TTM_EPS": [5.0, 1.0, 3.0, 3.5],
+        }
+    )
+    assert Value(history).eps_as_of(pd.Timestamp("2026-03-15"))["AAA"] == 5.0
+
+
 def test_value_has_no_eps_before_the_first_filing(eps_history):
     assert "AAA" not in Value(eps_history).eps_as_of(pd.Timestamp("2025-01-15")).index
 

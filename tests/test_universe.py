@@ -86,3 +86,22 @@ def test_universe_returns_the_largest_members_on_the_date(universe):
     assert universe(pd.Timestamp("2025-07-01")) == ["AAA"]
     universe.size = 5
     assert universe(pd.Timestamp("2025-07-01")) == ["AAA", "JOINER"]
+
+
+def test_the_most_recent_share_count_wins_when_one_filing_reports_several():
+    membership = pd.DataFrame(
+        {"Ticker": ["AAA"], "Start": pd.to_datetime(["2020-01-01"]), "End": [pd.NaT]}
+    )
+    closes = pd.DataFrame({"AAA": 10.0}, index=DATES)
+    shares_history = pd.DataFrame(
+        {
+            "Ticker": ["AAA", "AAA"],
+            "AsOf": pd.to_datetime(["2025-03-31", "2024-12-31"]),
+            "Filed": pd.to_datetime(["2025-04-25", "2025-04-25"]),
+            "Shares": [10.0, 9.0],
+        }
+    )
+    universe = PointInTimeUniverse(
+        membership, pd.Series({"AAA": 100.0}), closes, size=1, shares_history=shares_history
+    )
+    assert universe.shares_as_of(pd.Timestamp("2025-05-01"))["AAA"] == 10.0
