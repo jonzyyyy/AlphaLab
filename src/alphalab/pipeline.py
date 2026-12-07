@@ -27,12 +27,13 @@ from alphalab.universe import PointInTimeUniverse
 logger = logging.getLogger(__name__)
 
 
-def run_pipeline(settings: Settings = Settings()) -> dict:
+def run_pipeline(settings: Settings | None = None) -> dict:
     """Run membership -> prices -> universe -> factors -> backtest -> benchmark.
 
     Returns a dict with the backtest result, benchmark returns, the metrics
     comparison table, and the intermediate data for inspection.
     """
+    settings = settings or Settings()
     end = date.today()
     start = end - timedelta(days=settings.data_years * 365)
 
@@ -45,14 +46,15 @@ def run_pipeline(settings: Settings = Settings()) -> dict:
 
     prices = load_prices(list(market_caps.index), start, end, refresh=settings.refresh)
     universe = build_universe(settings, membership, market_caps, prices, start, end)
-    train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
+    dates = pd.DatetimeIndex(prices.index)
+    train_index, test_index = train_test_split_index(dates, settings.split_ratio)
     logger.info(
         "Train %s to %s, test %s to %s",
         train_index[0].date(), train_index[-1].date(),
         test_index[0].date(), test_index[-1].date(),
     )
 
-    needed = universe_tickers(universe, prices.index, test_index, settings.rebalance_freq)
+    needed = universe_tickers(universe, dates, test_index, settings.rebalance_freq)
     eps = load_eps_history(needed, refresh=settings.refresh)
     factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 
@@ -108,7 +110,7 @@ def build_universe(
     closes, splits = load_closes_and_splits(tickers, start, end, refresh=settings.refresh)
     # Share counts are only needed for companies that were members during the
     # test window, when the universe is actually used.
-    _, test_index = train_test_split_index(prices.index, settings.split_ratio)
+    _, test_index = train_test_split_index(pd.DatetimeIndex(prices.index), settings.split_ratio)
     first_signal = test_index[0] - timedelta(days=7)  # scores use the prior close
     in_test = [t for t in members_between(membership, first_signal, end) if t in set(tickers)]
     shares = load_shares_history(in_test, refresh=settings.refresh)

@@ -79,7 +79,8 @@ class PointInTimeUniverse:
                 after = ratios[(ratios.index > counted_on) & (ratios > 0)]
                 return float(np.prod(after.to_numpy(dtype=float)))
 
-            shares["Shares"] *= [factor(t, d) for t, d in zip(shares["Ticker"], shares["AsOf"])]
+            pairs = zip(shares["Ticker"], shares["AsOf"], strict=True)
+            shares["Shares"] *= [factor(ticker, counted_on) for ticker, counted_on in pairs]
         return shares.sort_values("Filed")
 
     def _drop_mismatched_shares(self, max_mismatch: float) -> None:

@@ -88,10 +88,11 @@ membership = cached_membership(settings.refresh)
 candidates = tuple(members_between(membership, start, end))
 market_caps = cached_market_caps(candidates, settings.refresh)
 prices = cached_prices(tuple(market_caps.index), start, end, settings.refresh)
-train_index, test_index = train_test_split_index(prices.index, settings.split_ratio)
+dates = pd.DatetimeIndex(prices.index)
+train_index, test_index = train_test_split_index(dates, settings.split_ratio)
 universe = build_universe(settings, membership, market_caps, prices, start, end)
 
-needed = universe_tickers(universe, prices.index, test_index, settings.rebalance_freq)
+needed = universe_tickers(universe, dates, test_index, settings.rebalance_freq)
 eps = cached_eps_history(tuple(needed), settings.refresh)
 factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
 

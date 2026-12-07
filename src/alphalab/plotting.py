@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.figure import Figure
 
 
 def plot_cumulative_returns(
@@ -11,7 +12,7 @@ def plot_cumulative_returns(
     benchmark_cum: pd.Series,
     starting_amount: float = 10_000.0,
     benchmark_label: str = "SPY",
-) -> plt.Figure:
+) -> Figure:
     """Plot portfolio value over the test period, strategy vs benchmark."""
     fig, ax = plt.subplots(figsize=(10, 5))
     (strategy_cum * starting_amount).plot(ax=ax, label="Strategy", linewidth=1.8)

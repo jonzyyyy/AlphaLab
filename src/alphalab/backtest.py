@@ -22,7 +22,8 @@ class BacktestResult:
     daily_returns: pd.Series
     cum_returns: pd.Series  # growth of 1.0 over the test period
     holdings: dict[pd.Timestamp, list[str]]  # rebalance date -> tickers held
-    universes: dict[pd.Timestamp, list[str]] = field(default_factory=lambda: {})  # date -> candidates
+    # rebalance date -> candidate tickers
+    universes: dict[pd.Timestamp, list[str]] = field(default_factory=lambda: {})
 
 
 def rebalance_schedule(test_index: pd.DatetimeIndex, freq: str = "QS") -> pd.DatetimeIndex:

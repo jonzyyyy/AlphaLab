@@ -125,7 +125,9 @@ def split_adjust(facts: pd.DataFrame, splits: pd.Series) -> pd.DataFrame:
     """Put each fact on today's share basis: divide by splits after its filing."""
     if splits.empty:
         return facts
-    split_dates = splits.index.tz_localize(None) if splits.index.tz else splits.index
+    split_dates = pd.DatetimeIndex(splits.index)
+    if split_dates.tz is not None:
+        split_dates = split_dates.tz_localize(None)
     factors = [splits[split_dates > filed].prod() for filed in facts["filed"]]
     return facts.assign(val=facts["val"] / pd.Series(factors, index=facts.index))
 
@@ -244,7 +246,9 @@ def _fetch_per_ticker(
             try:
                 history = build(ticker, cik)
             except Exception as exc:  # network/JSON errors: skip, retry next run
-                logger.warning("EDGAR %s failed for %s (will retry next run): %s", what, ticker, exc)
+                logger.warning(
+                    "EDGAR %s failed for %s (will retry next run): %s", what, ticker, exc
+                )
                 continue
             if history.empty:
                 logger.info("No usable EDGAR %s for %s", what, ticker)
