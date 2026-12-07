@@ -4,6 +4,7 @@ Run locally with:  streamlit run app.py
 All strategy logic lives in the `alphalab` package; this file is UI only.
 """
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pandas as pd
@@ -131,26 +132,48 @@ settings = Settings(
     starting_amount=float(starting_amount),
     refresh=refresh,
 )
-end = date.today()
-start = end - timedelta(days=settings.data_years * 365)
 
-try:
+
+@st.cache_data(show_spinner="Backtesting the train and test periods…", max_entries=50)
+def backtest_periods(settings: Settings, end: date) -> dict[str, PeriodRun]:
+    """Both periods' backtests for one combination of settings.
+
+    Cached on everything that changes the results, so display-only controls
+    (hide test, restart, log scale, the factor picker) just redraw. The
+    starting amount is only a display multiplier, so it's left out of the key.
+    Raises ValueError (train period too short) or RuntimeError (data that
+    can't be downloaded).
+    """
+    start = end - timedelta(days=settings.data_years * 365)
     membership = cached_membership(settings.refresh)
     candidates = tuple(members_between(membership, start, end))
     market_caps = cached_market_caps(candidates, settings.refresh)
     prices = cached_prices(tuple(market_caps.index), start, end, settings.refresh)
     dates = pd.DatetimeIndex(prices.index)
-    try:
-        windows = dict(zip(("train", "test"), backtest_windows(dates, settings), strict=True))
-    except ValueError as exc:
-        st.error(str(exc))
-        st.stop()
+    windows = dict(zip(("train", "test"), backtest_windows(dates, settings), strict=True))
     universe = build_universe(settings, membership, market_caps, prices, start, end)
 
     needed = set().union(
         *(universe_tickers(universe, dates, w, settings.rebalance_freq) for w in windows.values())
     )
     eps = cached_eps_history(tuple(sorted(needed)), settings.refresh)
+    factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
+    benchmark_prices = cached_prices(
+        (settings.benchmark_ticker,), start, end, settings.refresh
+    )[settings.benchmark_ticker]
+    return {
+        name: evaluate_period(
+            name, prices, factors, universe, window, benchmark_prices, settings
+        )
+        for name, window in windows.items()
+    }
+
+
+try:
+    periods = backtest_periods(replace(settings, starting_amount=0.0), date.today())
+except ValueError as exc:
+    st.error(str(exc))
+    st.stop()
 except RuntimeError as exc:
     # Settings beyond the saved data need SEC EDGAR, which needs SEC_USER_AGENT
     # (set as a secret when deployed). Explain instead of showing a traceback.
@@ -159,18 +182,6 @@ except RuntimeError as exc:
         f"downloaded: {exc}\n\nTry settings closer to the defaults."
     )
     st.stop()
-factors = [Value(eps), Momentum(settings.momentum_lookback_days)]
-benchmark_prices = cached_prices(
-    (settings.benchmark_ticker,), start, end, settings.refresh
-)[settings.benchmark_ticker]
-
-with st.spinner("Backtesting the train and test periods…"):
-    periods: dict[str, PeriodRun] = {
-        name: evaluate_period(
-            name, prices, factors, universe, window, benchmark_prices, settings
-        )
-        for name, window in windows.items()
-    }
 shown = ["train"] if hide_test else ["train", "test"]
 LABELS = {"train": "Train (in-sample)", "test": "Test (out-of-sample)"}
 benchmark = settings.benchmark_ticker

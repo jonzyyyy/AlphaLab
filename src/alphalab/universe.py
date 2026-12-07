@@ -25,6 +25,29 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 
+def splits_after(
+    splits: pd.DataFrame, tickers: pd.Series, dates: pd.Series
+) -> np.ndarray:
+    """Product of each ticker's splits strictly after each date (1.0 if none).
+
+    `splits` is date x ticker with the split ratio on split days and 0
+    otherwise. Vectorized: one reverse cumulative product per ticker, then a
+    lookup for each (ticker, date) pair.
+    """
+    ratios = splits.sort_index().where(splits > 0, 1.0).fillna(1.0).to_numpy(dtype=float)
+    # suffix[i, j] = product of ticker j's ratios on rows i and later; the extra
+    # final row (1.0) is for dates after the last split row.
+    suffix = np.vstack(
+        [np.cumprod(ratios[::-1], axis=0)[::-1], np.ones((1, ratios.shape[1]))]
+    )
+    rows = splits.sort_index().index.searchsorted(pd.DatetimeIndex(dates), side="right")
+    cols = splits.columns.get_indexer(pd.Index(tickers))
+    factors = np.ones(len(rows))
+    known = cols >= 0  # tickers without price data have no split record
+    factors[known] = suffix[rows[known], cols[known]]
+    return factors
+
+
 class PointInTimeUniverse:
     """Callable: `universe(as_of)` -> the `size` largest members on `as_of`."""
 
@@ -70,17 +93,7 @@ class PointInTimeUniverse:
             return pd.DataFrame(columns=["Ticker", "AsOf", "Filed", "Shares"])
         shares = shares_history.dropna(subset=["Filed", "Shares"]).copy()
         if splits is not None and not shares.empty:
-
-            def factor(ticker: str, counted_on: pd.Timestamp) -> float:
-                """Product of splits after the count was taken (1.0 if none)."""
-                if ticker not in splits.columns:
-                    return 1.0
-                ratios = splits[ticker]
-                after = ratios[(ratios.index > counted_on) & (ratios > 0)]
-                return float(np.prod(after.to_numpy(dtype=float)))
-
-            pairs = zip(shares["Ticker"], shares["AsOf"], strict=True)
-            shares["Shares"] *= [factor(ticker, counted_on) for ticker, counted_on in pairs]
+            shares["Shares"] *= splits_after(splits, shares["Ticker"], shares["AsOf"])
         # Last row per ticker = the most recent count (a filing can report several)
         return shares.sort_values(["AsOf", "Filed"], kind="stable")
 

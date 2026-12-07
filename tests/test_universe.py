@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from alphalab.universe import PointInTimeUniverse
+from alphalab.universe import PointInTimeUniverse, splits_after
 
 DATES = pd.bdate_range("2025-01-01", "2025-12-31")
 
@@ -105,3 +105,14 @@ def test_the_most_recent_share_count_wins_when_one_filing_reports_several():
         membership, pd.Series({"AAA": 100.0}), closes, size=1, shares_history=shares_history
     )
     assert universe.shares_as_of(pd.Timestamp("2025-05-01"))["AAA"] == 10.0
+
+
+def test_splits_after_multiplies_only_splits_later_than_each_date():
+    index = pd.bdate_range("2025-01-01", periods=5)
+    splits = pd.DataFrame(0.0, index=index, columns=["A", "B"])
+    splits.loc[index[1], "A"] = 2.0
+    splits.loc[index[3], "A"] = 3.0
+    tickers = pd.Series(["A", "A", "A", "A", "B", "NOSPLITDATA"])
+    dates = pd.Series([index[0], index[1], index[3], index[4], index[0], index[0]])
+    # A split on the count's own date is already reflected in that count
+    assert splits_after(splits, tickers, dates).tolist() == [6.0, 3.0, 1.0, 1.0, 1.0, 1.0]
