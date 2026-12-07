@@ -266,10 +266,12 @@ for i, segment in enumerate(segments):
             legendgroup=label,
             showlegend=i == 0,
             line=dict(color=COLORS[column]),
+            hovertemplate="$%{y:,.0f}",
         )
 shade_test_period(fig)
 fig.update_layout(
     title=f"Growth of ${settings.starting_amount:,.0f}{subtitle}",
+    hovermode="x unified",  # one tooltip with every line's value at that date
     yaxis=dict(title="Portfolio value ($)", type="log" if log_scale else "linear"),
     legend=dict(orientation="h", y=1.02, yanchor="bottom"),
     margin=dict(t=80),
@@ -324,9 +326,12 @@ with left:
     decile_fig = go.Figure()
     for name in shown:
         deciles = periods[name].diagnostics.mean_bucket_returns[chosen]
-        decile_fig.add_bar(x=deciles.index, y=deciles, name=LABELS[name])
+        decile_fig.add_bar(
+            x=deciles.index, y=deciles, name=LABELS[name], hovertemplate="%{y:+.2%}"
+        )
     decile_fig.update_layout(
         title=f"{chosen}: average return per holding period, by score decile",
+        hovermode="x unified",
         xaxis=dict(title="Decile (1 = worst score, 10 = best)", dtick=1),
         yaxis=dict(title="Return", tickformat=".1%"),
         legend=dict(orientation="h", y=1.02, yanchor="bottom"),
@@ -337,10 +342,11 @@ with right:
     ic = pd.concat([periods[name].diagnostics.ic for name in shown])
     ic_fig = go.Figure()
     for factor in ic.columns:
-        ic_fig.add_bar(x=ic.index, y=ic[factor], name=factor)
+        ic_fig.add_bar(x=ic.index, y=ic[factor], name=factor, hovertemplate="%{y:+.3f}")
     shade_test_period(ic_fig)
     ic_fig.update_layout(
         title="IC at each rebalance",
+        hovermode="x unified",
         yaxis=dict(title="Rank correlation with next-period return"),
         legend=dict(orientation="h", y=1.02, yanchor="bottom"),
         margin=dict(t=80),
