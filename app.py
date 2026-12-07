@@ -86,6 +86,11 @@ with st.sidebar:
         "Hide test period",
         help="Show only the train period, so you can tune without seeing the test result.",
     )
+    restart_at_test = st.toggle(
+        "Restart the growth chart at the test start",
+        help="Start both lines again at the starting amount when the test period begins, "
+        "so the test comparison isn't affected by how far apart they ended the train period.",
+    )
     log_scale = st.toggle("Log scale on the growth chart", value=True)
     refresh = st.checkbox(
         "Force re-download",
@@ -220,27 +225,51 @@ def shade_test_period(fig: go.Figure) -> None:
 
 
 # --- Growth chart across both periods ---------------------------------------
-if hide_test:
-    train = periods["train"]
-    growth = pd.DataFrame(
-        {"Strategy": train.result.cum_returns, "Benchmark": train.benchmark_cum_returns}
+COLORS = {"Strategy": "#2f7fe0", "Benchmark": "#f0a030"}  # distinct in light and dark themes
+
+
+def growth_frame(period: PeriodRun) -> pd.DataFrame:
+    return pd.DataFrame(
+        {"Strategy": period.result.cum_returns, "Benchmark": period.benchmark_cum_returns}
     )
+
+
+if hide_test:
+    segments = [growth_frame(periods["train"])]
+    subtitle = ""
+elif restart_at_test:
+    # Two separate segments so the line breaks at the restart instead of jumping
+    segments = [growth_frame(periods["train"]), growth_frame(periods["test"])]
+    subtitle = " (both lines restart at the test start)"
 else:
-    growth = combined_growth(periods["train"], periods["test"])
-growth *= settings.starting_amount
+    segments = [combined_growth(periods["train"], periods["test"])]
+    subtitle = " (one account carried from train into test)"
 
 fig = go.Figure()
-fig.add_scatter(x=growth.index, y=growth["Strategy"], name="Strategy")
-fig.add_scatter(x=growth.index, y=growth["Benchmark"], name=benchmark)
+for i, segment in enumerate(segments):
+    for column, label in (("Strategy", "Strategy"), ("Benchmark", benchmark)):
+        fig.add_scatter(
+            x=segment.index,
+            y=segment[column] * settings.starting_amount,
+            name=label,
+            legendgroup=label,
+            showlegend=i == 0,
+            line=dict(color=COLORS[column]),
+        )
 shade_test_period(fig)
 fig.update_layout(
-    title=f"Growth of ${settings.starting_amount:,.0f}"
-    + ("" if hide_test else " (one account carried from train into test)"),
+    title=f"Growth of ${settings.starting_amount:,.0f}{subtitle}",
     yaxis=dict(title="Portfolio value ($)", type="log" if log_scale else "linear"),
     legend=dict(orientation="h", y=1.02, yanchor="bottom"),
     margin=dict(t=80),
 )
 st.plotly_chart(fig, width="stretch")
+if not hide_test and not restart_at_test:
+    st.caption(
+        "The percentages above are per period; this chart is one account over both. A "
+        "strategy that beats the benchmark in the test period can still end below it if it "
+        "started the test period behind."
+    )
 if log_scale:
     st.caption("Log scale: the same percentage move is the same height in both periods.")
 
