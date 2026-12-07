@@ -125,7 +125,7 @@ every push, on Python 3.11 and 3.13.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"            # the package plus pytest, ruff and pyright
-pip install -r requirements.txt    # adds Streamlit, Plotly and Jupyter for the app and notebook
+pip install -r requirements.txt    # adds Streamlit and Plotly for the app
 ```
 
 ```bash
@@ -135,7 +135,6 @@ pytest                             # tests
 ```
 
 Options: `python -m alphalab --universe-size 100 --years 4 --top-n 20 --cost-bps 25`.
-The notebook `notebooks/research.ipynb` walks through each step.
 
 The committed data snapshots cover the default settings, so a fresh clone
 runs without SEC requests. Settings that need data for other companies, such
@@ -159,12 +158,11 @@ src/alphalab/
 ├── selection.py   # rank-based composite selection
 ├── metrics.py     # performance metrics shared by every entry point
 ├── backtest.py    # quarterly point-in-time backtest
-├── pipeline.py    # end-to-end orchestration (CLI, notebook and app all use this)
+├── pipeline.py    # end-to-end orchestration (CLI and app both use this)
 └── plotting.py    # matplotlib chart
 tests/             # offline unit tests
 scripts/           # README chart generation
 app.py             # Streamlit UI (no strategy logic)
-notebooks/research.ipynb
 data/              # committed snapshots; price cache is gitignored
 ```
 

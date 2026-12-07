@@ -19,9 +19,8 @@ def main() -> None:
         "--refresh",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="Re-download universe, trailing EPS, and prices "
-        "(universe refresh makes ~500 yfinance requests). "
-        "Omit to use the default from Settings; use --no-refresh to force caches.",
+        help="Re-download membership, market caps, SEC data and prices instead of "
+        "using the on-disk caches (several hundred requests, a few minutes).",
     )
     parser.add_argument("--universe-size", type=int, default=None)
     parser.add_argument("--years", type=int, default=None)

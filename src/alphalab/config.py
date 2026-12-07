@@ -34,7 +34,7 @@ class Settings:
     momentum_lookback_days: int = 126  # trading days back for the momentum factor (~6 months)
     risk_free_rate: float = 0.0  # annual rate subtracted from returns when computing Sharpe
     trading_days_per_year: int = 252  # annualization factor for return/volatility metrics
-    refresh: bool = True  # bypass on-disk caches and re-download universe/EPS/prices
+    refresh: bool = False  # True re-downloads everything instead of using the on-disk caches
 
     def __post_init__(self) -> None:
         if not 0 < self.split_ratio < 1:
